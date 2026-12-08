@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Louis' Wort-Mission</title>
+<meta name="claude:search" content="Ein Lernspiel für Deutsch in der 4. Klasse im Weltraum-Look: Eine Rakete fliegt zu sieben Planeten mit Runden aus Wörterbauen, Tippen, Satzzeichen setzen, Fehler finden und Auswählen. Geübt werden zusammengesetzte Nomen und Adjektive, Wortarten, Satzarten, wörtliche Rede und ähnlich klingende Wörter. Dazu Sternenfang-Pause, Sticker, eine Werkstatt für Raketen und Hüte, eine Trainings-Station für Fehlerwörter und ein Elternbereich, gemacht für Handy und Tablet.">
+<meta name="theme-color" content="#1f3fc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wort-Mission">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE spielerisch, für ein 10-jähriges Kind, klare Häppchen mit viel Abwechslung
+   IDEA eine Weltraum-Mission: jedes Thema ein Planet, Sterne als Währung, Rakete und Alien Kiko zum Ausstatten
+   PICTURE Planetenkarte mit Rakete; im Spiel die große Aufgabenkarte mit Kiko daneben
+   COLOUR Kobaltblauer Himmel, weiße Karten, Planetenfarben Tomate, Lila, Himmelblau, Sonnengelb, Minze, Pink
+   TYPE Baloo 2 für Titel und Antworten, Nunito für Text
+   LAYOUT eine Bildschirmseite; Karte als Raster (4 Spalten, Handy 2); Spielkarte mittig, am Handy gestapelt */
+:root{color-scheme:dark;--sky:#1f3fc4;--sky2:#142c93;--ink:#1c1f3b;--mute:#5a608a;--card:#fff;--soft:#eef2ff;--tom:#ff5a3c;--sun:#ffc928;--mint:#22c993;--pink:#ff5fae;--ok:#14a76c;--bad:#e5484d;--line:#d9def5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;background-image:radial-gradient(2px 2px at 20px 30px,#fff9,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#fff8,transparent),radial-gradient(2px 2px at 160px 60px,#fff7,transparent),radial-gradient(1px 1px at 230px 160px,#fff9,transparent),radial-gradient(1.5px 1.5px at 60px 200px,#fff6,transparent),linear-gradient(var(--sky),var(--sky2));background-size:260px 240px,260px 240px,260px 240px,260px 240px,260px 240px,100% 100%;background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+h1{font:800 clamp(24px,4.5vw,36px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0;flex:1 1 auto}
+h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;border-radius:999px;padding:6px 12px;font-weight:800;min-height:44px;white-space:nowrap}
+.chip svg{width:22px;height:22px}
+.chip.btn{background:#ffffff26}
+.chip.btn[aria-pressed=false]{opacity:.55}
+main{flex:1;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.view{display:none;flex:1;flex-direction:column;gap:14px;width:100%;max-width:1100px;margin:0 auto}
+.view.on{display:flex}
+.lead{margin:0;font-size:18px}
+.goal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#ffffff17;border-radius:20px;padding:10px 14px}
+.goal b{font:800 19px "Baloo 2",sans-serif}
+.dots{display:flex;gap:6px}
+.dots i{width:26px;height:26px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
+.dots i.on{background:var(--sun)}
+.dots svg{width:18px;height:18px}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:start}
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px 10px;border-radius:24px;transition:transform .15s}
+.pl:nth-child(even){margin-top:40px}
+.pl:active{transform:scale(.96)}
+.pl svg.planet{width:min(100%,128px);aspect-ratio:1;filter:drop-shadow(0 8px 0 #0002)}
+.pl b{font:800 20px/1.1 "Baloo 2",sans-serif;margin-top:2px}
+.pl small{font-size:14px;opacity:.9;line-height:1.25}
+.pl .st{display:flex;gap:2px;margin-top:4px;height:22px}
+.pl .st svg{width:22px;height:22px}
+.pl .badge{position:absolute;top:8px;left:8px;background:var(--tom);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:15px}
+.rocket{position:absolute;width:60px;top:-12px;right:2px;animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 220px}
+.panel{background:#ffffff17;border-radius:24px;padding:14px 16px}
+.shelf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stk{width:58px;height:58px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center}
+.stk svg{width:50px;height:50px}
+.stk.off svg{opacity:.25;filter:grayscale(1)}
+.navbtn{display:flex;align-items:center;gap:12px;background:#ffffff1f;border-radius:20px;padding:12px 16px;min-height:64px;text-align:left;font:800 19px "Baloo 2",sans-serif}
+.navbtn svg{width:44px;height:44px;flex:none}
+.navbtn small{display:block;font:600 14px Nunito,sans-serif;opacity:.9}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{background:#ffffff26;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800}
+.pips{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.pips i{flex:1 1 12px;max-width:40px;height:12px;border-radius:6px;background:#ffffff33}
+.pips i.done{background:var(--sun)}
+.pips i.now{background:#fff}
+.combo{font:800 18px "Baloo 2",sans-serif;color:var(--sun);min-width:96px;text-align:right}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;max-width:880px;width:100%;margin:auto;padding-bottom:4vh}
+.kiko{width:150px;display:block}
+.kiko.yay{animation:yay .55s}
+.kiko.oops{animation:oops .5s}
+@keyframes yay{40%{transform:translateY(-26px) scale(1.06)}}
+@keyframes oops{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+.say{background:var(--sun);color:var(--ink);font:800 18px/1.2 "Baloo 2",sans-serif;padding:8px 12px;border-radius:16px;margin-top:6px;text-align:center}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 0 #0e1f6a55}
+.kind{font-weight:800;font-size:15px;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.spk{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.spk svg{width:26px;height:26px}
+.q{font:800 clamp(23px,3.4vw,32px)/1.3 "Baloo 2",sans-serif;margin:4px 0 18px;text-wrap:balance}
+.gap{display:inline-block;min-width:1.6em;padding:0 .15em;border-bottom:4px dashed var(--sky);color:var(--sky);text-align:center;line-height:1.1}
+.gap.fill{border-bottom-style:solid;color:var(--ok);border-color:var(--ok)}
+.gap.cur{background:#fff2b8;border-bottom-style:solid;animation:blink 1s infinite}
+@keyframes blink{50%{background:#ffe27a}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+.op{min-height:72px;border-radius:20px;background:var(--soft);border:3px solid var(--line);font:800 clamp(22px,3.2vw,30px)/1.1 "Baloo 2",sans-serif;padding:10px;color:var(--ink);transition:transform .1s}
+.op:active{transform:scale(.97)}
+.three .op{font-size:44px;min-height:92px}
+.long .op{font:700 20px/1.3 Nunito,sans-serif;text-align:left;padding:14px 18px;min-height:62px}
+.op.right{background:#d5f7e8;border-color:var(--ok);color:#0b5c3c}
+.op.wrong{background:#ffe1e2;border-color:var(--bad);color:#8a1d22;animation:oops .4s}
+.op.used{opacity:.35}
+.op:disabled{cursor:default}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.keys .op{font-size:38px;min-height:70px;padding:4px}
+.slots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 16px;font:800 26px "Baloo 2",sans-serif;color:var(--mute)}
+.slot{min-width:110px;min-height:56px;padding:6px 12px;border-radius:16px;border:3px dashed var(--line);display:grid;place-items:center;color:var(--ink)}
+.slot.fill{border-style:solid;border-color:var(--ok);background:#d5f7e8}
+.slot.res{background:var(--sun);border:0;flex:1 0 100%;font-size:30px}
+.note{font-size:16px;color:var(--mute);margin:-6px 0 12px;text-align:center}
+.wr{display:flex;gap:10px;flex-wrap:wrap}
+.wr input{flex:1 1 220px;font:800 30px "Baloo 2",sans-serif;padding:10px 16px;border-radius:18px;border:3px solid var(--line);background:var(--soft);color:var(--ink);min-height:68px}
+.wr input.bad{border-color:var(--bad);animation:oops .4s}
+.wr input.good{border-color:var(--ok);background:#d5f7e8}
+.wr button{flex:0 0 auto;min-width:130px;border-radius:18px;background:var(--sky);color:#fff;font:800 24px "Baloo 2",sans-serif;padding:0 20px;min-height:68px}
+.hint{margin-top:10px;font-size:18px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips .op{min-height:58px;font-size:26px;padding:6px 14px;flex:0 1 auto}
+.chips .op s{color:var(--bad);margin-right:8px}
+.allok{width:100%;background:#fff;border-style:dashed;font-size:24px}
+.tip{display:none;margin-top:16px;background:#fff6d6;border:3px solid var(--sun);border-radius:20px;padding:14px 16px;font-size:18px}
+.tip.on{display:block}
+.tip b{display:block;font:800 20px "Baloo 2",sans-serif}
+.go{display:block;width:100%;margin-top:14px;min-height:60px;border-radius:20px;background:var(--tom);color:#fff;font:800 24px "Baloo 2",sans-serif;box-shadow:0 6px 0 #b8331c}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #b8331c}
+.go.alt{background:#ffffff26;box-shadow:none}
+.go[hidden]{display:none}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;max-width:640px;margin:0 auto;width:100%}
+.big{font:800 clamp(30px,6vw,46px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+.intro{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center;max-width:820px;width:100%;margin:auto}
+.intro .card h2{color:var(--ink);margin-bottom:8px}
+.rule{font-size:19px;margin:0 0 12px}
+.ex{font:800 24px/1.3 "Baloo 2",sans-serif;background:var(--soft);border-radius:16px;padding:12px 16px;margin:0}
+.catch{position:relative;width:100%;height:min(52vh,420px);background:#0d1f73;border-radius:28px;overflow:hidden;touch-action:manipulation}
+.catch button{position:absolute;width:76px;height:76px;margin:-38px;animation:pop .25s}
+.catch svg{width:100%;height:100%}
+@keyframes pop{from{transform:scale(.2)}}
+.timer{width:100%;height:12px;border-radius:6px;background:#ffffff33;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--sun);width:100%}
+.reward svg{width:min(56vw,210px);height:auto;animation:yay 1s}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars svg{width:48px;height:48px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:#fff;color:var(--ink);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.item svg{width:92px;height:92px}
+.item b{font:800 18px/1.1 "Baloo 2",sans-serif}
+.item button{width:100%;min-height:46px;border-radius:14px;background:var(--sky);color:#fff;font-weight:800}
+.item button.own{background:var(--soft);color:var(--ink)}
+.item button.on{background:var(--ok)}
+.item button:disabled{opacity:.45}
+.cost{display:inline-flex;align-items:center;gap:4px}
+.cost svg{width:18px;height:18px}
+.par{background:#fff;color:var(--ink);border-radius:24px;padding:18px}
+.par h2{color:var(--ink);font-size:22px;margin-bottom:10px}
+.par table{width:100%;border-collapse:collapse;font-size:16px}
+.par th,.par td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.par td.n,.par th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.par ol{margin:0;padding-left:22px}
+.par li{margin:4px 0}
+.par li span{color:var(--mute)}
+.seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:44px;min-width:64px;border-radius:10px;font-weight:800;padding:0 12px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sky);color:#fff}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.danger{background:#ffe1e2;color:#8a1d22;border-radius:14px;min-height:48px;padding:0 16px;font-weight:800}
+.small{font-size:14px;color:var(--mute);margin:8px 0 0}
+@media (max-width:760px){
+ .map{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pl:nth-child(even){margin-top:26px}
+ .pl svg.planet{width:min(100%,116px)}
+ .stage,.intro{grid-template-columns:minmax(0,1fr)}
+ .side{display:flex;align-items:center;gap:10px}
+ .kiko{width:76px}
+ .say{margin:0;flex:1;text-align:left}
+ .intro .side .kiko{width:96px}
+ .keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .slot{min-width:88px}
+ .par table{font-size:14px}
+ .par th,.par td{padding:7px 3px}
+}
+@media (max-width:420px){
+ .opts{gap:8px}
+ .three .op{font-size:38px;min-height:80px}
+ .chips .op{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Louis' Wort-Mission</h1>
+ <span class="chip" id="dustChip" title="Sterne"></span>
+ <span class="chip" id="streakChip" title="Tage in Folge"></span>
+ <button class="chip btn" id="sndBtn" aria-pressed="true" aria-label="Töne an oder aus"></button>
+</header>
+<main>
+ <section class="view on" id="vMap">
+  <div class="goal"><b>Tagesmission: 3 Runden</b><span class="dots" id="goalDots"></span><span id="goalTxt"></span></div>
+  <div class="map" id="map"></div>
+  <div class="row">
+   <div class="panel"><h2>Deine Sticker</h2><div class="shelf" id="shelf"></div></div>
+   <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="navbtn" id="shopBtn"><span id="shopIco"></span><span>Raketen-Werkstatt<small>Sterne gegen Raketen und Hüte tauschen</small></span></button>
+    <button class="navbtn" id="parBtn"><span id="parIco"></span><span>Für Eltern<small>Fortschritt, Knackwörter, Einstellungen</small></span></button>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="vIntro">
+  <div class="bar"><button class="back" data-go="map">Zur Karte</button></div>
+  <div class="intro">
+   <div class="side"><div id="introKiko"></div><div class="say">Kikos Merkzettel</div></div>
+   <div class="card">
+    <p class="kind"><span id="introSub"></span><button class="spk" id="introSpk" aria-label="Vorlesen"></button></p>
+    <h2 id="introName"></h2>
+    <p class="rule" id="introRule"></p>
+    <p class="ex" id="introEx"></p>
+    <button class="go" id="startBtn">Los geht's!</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="vPlay">
+  <div class="bar"><button class="back" data-go="map">Zur Karte</button><div class="pips" id="pips"></div><div class="combo" id="combo"></div></div>
+  <div class="stage">
+   <div class="side"><div id="kiko"></div><div class="say" id="say">Los geht's!</div></div>
+   <div class="card">
+    <p class="kind"><span id="kind"></span><button class="spk" id="spk" aria-label="Vorlesen"></button></p>
+    <div id="area"></div>
+    <div class="tip" id="tip"><b>Merk dir</b><span id="tipTxt"></span><button class="go" id="nextBtn" hidden>Weiter</button></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="vBreak">
+  <div class="center">
+   <p class="big">Pause! Fang die Sterne!</p>
+   <div class="timer"><i id="tbar"></i></div>
+   <div class="catch" id="catch"></div>
+   <p class="lead" id="catchCount">0 gefangen</p>
+  </div>
+ </section>
+
+ <section class="view" id="vDone">
+  <div class="center">
+   <div class="reward" id="reward"></div>
+   <p class="big" id="doneTitle"></p>
+   <div class="stars" id="doneStars"></div>
+   <p class="lead" id="doneTxt"></p>
+   <button class="go" id="againBtn">Nochmal spielen</button>
+   <button class="go alt" data-go="map">Zur Karte</button>
+  </div>
+ </section>
+
+ <section class="view" id="vShop">
+  <div class="bar"><button class="back" data-go="map">Zur Karte</button><h2 style="flex:1">Raketen-Werkstatt</h2></div>
+  <p class="lead">Für jede richtige Antwort gibt es einen Stern. Tausche sie hier ein. Was du kaufst, kannst du jederzeit anziehen.</p>
+  <h2>Raketen</h2><div class="shop" id="shopR"></div>
+  <h2>Hüte für Kiko</h2><div class="shop" id="shopH"></div>
+ </section>
+
+ <section class="view" id="vPar">
+  <div class="bar"><button class="back" data-go="map">Zur Karte</button><h2 style="flex:1">Für Eltern</h2></div>
+  <div class="par">
+   <h2>Einstellungen</h2>
+   <div class="set"><span>Fragen pro Runde</span><span class="seg" id="lenSeg"></span></div>
+   <div class="set"><span>Fragen automatisch vorlesen</span><span class="seg" id="autoSeg"></span></div>
+   <p class="small">Fortschritt wird nur auf diesem Gerät gespeichert. Auf einem anderen Handy oder Tablet beginnt Louis wieder bei null.</p>
+  </div>
+  <div class="par"><h2>Fortschritt nach Thema</h2><div style="overflow-x:auto"><table id="statT"></table></div></div>
+  <div class="par"><h2>Knackwörter: die häufigsten Fehler</h2><div id="hardL"></div><p class="small">Diese Aufgaben kommen in der Trainings-Station und in den Runden öfter dran, bis sie sitzen.</p></div>
+  <div class="par"><h2>Neu anfangen</h2><button class="danger" id="resetBtn">Alles zurücksetzen</button></div>
+ </section>
+</main>
+<script>
+{
+/* ---------- Grafik ---------- */
+const STAR=c=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z" fill="${c||'#ffc928'}" stroke="#0003" stroke-width="1"/></svg>`;
+const SND=on=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${on?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+const SPK=`<svg viewBox="0 0 24 24" fill="none" stroke="#1f3fc4" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1f3fc4"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>`;
+const FLAME=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="#ff7a2f"/><path d="M12 12c1 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z" fill="#ffc928"/></svg>`;
+const GEAR=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffffff26"/><path d="M14 31l4-4M30 17l4-4M18 34l16-16" stroke="#ffc928" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="32" r="4" fill="#fff"/><circle cx="32" cy="16" r="4" fill="#fff"/></svg>`;
+const CHART=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffffff26"/><rect x="13" y="26" width="6" height="10" rx="2" fill="#22c993"/><rect x="21" y="19" width="6" height="17" rx="2" fill="#ffc928"/><rect x="29" y="12" width="6" height="24" rx="2" fill="#ff5fae"/></svg>`;
+const HATS={
+ none:'',
+ crown:'<path d="M30 32l6-15 8 9 6-13 6 13 8-9 6 15z" fill="#ffc928" stroke="#c99400" stroke-width="2"/><circle cx="50" cy="26" r="3" fill="#ff5fae"/>',
+ wizard:'<path d="M26 34 Q50 26 74 34 L54 -2 Q50 -4 46 0z" fill="#3b5bff" stroke="#1c1f3b" stroke-width="2"/><path d="M50 12l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="#ffc928"/><ellipse cx="50" cy="33" rx="27" ry="5" fill="#2a44d6"/>',
+ cap:'<path d="M20 38 Q50 6 80 38z" fill="#ff5a3c" stroke="#1c1f3b" stroke-width="2"/><path d="M74 36 L98 40 L74 42z" fill="#d63d22"/><circle cx="50" cy="16" r="3" fill="#fff"/>',
+ glasses:'<path d="M28 48 h44 a4 4 0 0 1 4 4 v4 a10 10 0 0 1 -10 10 h-32 a10 10 0 0 1 -10 -10 v-4 a4 4 0 0 1 4 -4z" fill="#1c1f3b"/><path d="M34 52 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M14 52 h12 M74 52 h12" stroke="#1c1f3b" stroke-width="3"/>',
+ phones:'<path d="M16 60 Q16 14 50 14 Q84 14 84 60" fill="none" stroke="#1c1f3b" stroke-width="6"/><rect x="8" y="50" width="16" height="24" rx="7" fill="#ff5fae" stroke="#1c1f3b" stroke-width="2"/><rect x="76" y="50" width="16" height="24" rx="7" fill="#ff5fae" stroke="#1c1f3b" stroke-width="2"/>'
+};
+const alien=(c,hat)=>`<svg viewBox="0 -6 100 110" aria-hidden="true"><path d="M50 30 Q46 16 40 8" stroke="#1c1f3b" stroke-width="3" fill="none"/><circle cx="40" cy="8" r="6" fill="#ffc928"/><ellipse cx="50" cy="98" rx="30" ry="5" fill="#0003"/><ellipse cx="50" cy="62" rx="36" ry="34" fill="${c}"/><ellipse cx="44" cy="54" rx="26" ry="22" fill="#fff" opacity=".18"/><path d="M18 74 Q50 104 82 74 Q78 92 50 96 Q22 92 18 74z" fill="#0002"/><circle cx="50" cy="54" r="16" fill="#fff"/><circle cx="54" cy="56" r="8" fill="#1c1f3b"/><circle cx="57" cy="52" r="3" fill="#fff"/><path d="M38 78 Q50 88 62 78" stroke="#1c1f3b" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="28" cy="72" r="4" fill="#ff8fb8" opacity=".8"/><circle cx="72" cy="72" r="4" fill="#ff8fb8" opacity=".8"/>${HATS[hat]||''}</svg>`;
+const planetSVG=(c,k,ring)=>k==='mix'
+ ?`<svg class="planet" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tl" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ffc928"/></linearGradient></defs><path d="M6 112 L66 46 L82 64 Z" fill="url(#tl)"/><path d="M20 112 L70 56 L76 62Z" fill="#fff" opacity=".5"/><circle cx="78" cy="48" r="30" fill="${c}"/><circle cx="72" cy="42" r="28" fill="#ffd27a"/><circle cx="70" cy="38" r="9" fill="#fff" opacity=".45"/><circle cx="88" cy="56" r="5" fill="#0002"/><circle cx="74" cy="60" r="3.5" fill="#0002"/></svg>`
+ :k==='train'
+ ?`<svg class="planet" viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="52" width="104" height="16" rx="4" fill="#8fd3ff" stroke="#1c1f3b" stroke-width="2.5"/><path d="M14 52v16M26 52v16M94 52v16M106 52v16" stroke="#1c1f3b" stroke-width="2"/><circle cx="60" cy="60" r="28" fill="#e8ecff" stroke="#1c1f3b" stroke-width="2.5"/><circle cx="60" cy="60" r="12" fill="#ff5a3c" stroke="#1c1f3b" stroke-width="2.5"/><path d="M60 32V14" stroke="#1c1f3b" stroke-width="3"/><circle cx="60" cy="12" r="5" fill="#ffc928"/><path d="M54 60h12M60 54v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`
+ :`<svg class="planet" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c${k}"><circle cx="60" cy="60" r="40"/></clipPath><radialGradient id="g${k}" cx="35%" cy="30%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${ring?`<ellipse cx="60" cy="62" rx="58" ry="14" fill="none" stroke="#ffffffaa" stroke-width="5" transform="rotate(-14 60 62)"/>`:''}<g clip-path="url(#c${k})"><circle cx="60" cy="60" r="40" fill="${c}"/><circle cx="72" cy="72" r="40" fill="#000" opacity=".16"/><circle cx="54" cy="54" r="40" fill="${c}" opacity=".55"/><circle cx="76" cy="44" r="7" fill="#0002"/><circle cx="44" cy="76" r="9" fill="#0002"/><circle cx="66" cy="84" r="4" fill="#0002"/><rect width="120" height="120" fill="url(#g${k})"/></g>${ring?`<path d="M3 70 Q60 92 117 52" fill="none" stroke="#ffffffcc" stroke-width="5"/>`:''}</svg>`;
+const rocketSVG=(col,cls)=>{const rb=col==='rainbow';return `<svg class="${cls||''}" viewBox="0 0 64 64" aria-hidden="true">${rb?'<defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".35" stop-color="#ffc928"/><stop offset=".65" stop-color="#22c993"/><stop offset="1" stop-color="#38b6ff"/></linearGradient></defs>':''}<path d="M24 46 Q22 58 18 62 Q30 58 32 50z" fill="#ffc928"/><path d="M32 4 Q48 16 46 40 L18 40 Q16 16 32 4z" fill="${rb?'url(#rbw)':col}" stroke="#1c1f3b" stroke-width="2.5" transform="rotate(35 32 32)"/><circle cx="38" cy="22" r="5" fill="#2bb8ff" stroke="#1c1f3b" stroke-width="2.5"/><path d="M14 38 L6 48 L18 46z M40 50 L36 60 L46 52z" fill="#ff5a3c" stroke="#1c1f3b" stroke-width="2"/></svg>`};
+
+/* ---------- Inhalte ---------- */
+const C=(q,o,tip)=>({t:'c',q,o,tip});
+const B=(q,parts,art,ans,tip)=>({t:'b',q,parts,art,ans,tip});
+const W=(q,ans,tip)=>({t:'w',q,ans,tip});
+const PZ=(q,a,tip)=>({t:'p',q,a,tip});
+const F=(q,bad,fix,tip)=>({t:'f',q,bad,fix,tip});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+// Nomen zusammensetzen: Bedeutung, Teile, Artikel, Ergebnis
+const KB=[
+ ['Ein Haus im Baum',['Baum','Haus'],'das','Baumhaus'],['Ein Kuchen mit Äpfeln',['Apfel','Kuchen'],'der','Apfelkuchen'],
+ ['Ein Stuhl, in dem man liegt',['liegen','Stuhl'],'der','Liegestuhl'],['Ein Buch zum Lesen',['lesen','Buch'],'das','Lesebuch'],
+ ['Ein Tisch zum Schreiben',['schreiben','Tisch'],'der','Schreibtisch'],['Ein Haus, in dem man einkauft',['kaufen','Haus'],'das','Kaufhaus'],
+ ['Ein Schuh zum Turnen',['turnen','Schuh'],'der','Turnschuh'],['Ein Brett zum Schneiden',['schneiden','Brett'],'das','Schneidebrett'],
+ ['Ein Heft zum Rechnen',['rechnen','Heft'],'das','Rechenheft'],['Wasser, das in die Tiefe fällt',['Wasser','Fall'],'der','Wasserfall'],
+ ['Ein Schirm gegen die Sonne',['Sonne','Schirm'],'der','Sonnenschirm'],['Eine Tür am Auto',['Auto','Tür'],'die','Autotür'],
+ ['Eine Tür zum Schieben',['schieben','Tür'],'die','Schiebetür'],['Ein Schuh für die Hand',['Hand','Schuh'],'der','Handschuh'],
+ ['Ein Baum mit Äpfeln',['Apfel','Baum'],'der','Apfelbaum'],['Ein bunter Stift',['bunt','Stift'],'der','Buntstift'],
+ ['Ein Rad zum Fahren',['fahren','Rad'],'das','Fahrrad'],['Ein Schrank, in dem es kühl ist',['kühl','Schrank'],'der','Kühlschrank'],
+ ['Eine Stadt, die groß ist',['groß','Stadt'],'die','Großstadt'],['Ein Bär, der braun ist',['braun','Bär'],'der','Braunbär'],
+ ['Ein Rad mit drei Rädern',['drei','Rad'],'das','Dreirad'],['Eine Straße, auf der man schnell fährt',['schnell','Straße'],'die','Schnellstraße'],
+ ['Eine Tüte voller Wunder',['Wunder','Tüte'],'die','Wundertüte'],['Ein Stuhl, der sich dreht',['drehen','Stuhl'],'der','Drehstuhl'],
+ ['Papier, das alt ist',['alt','Papier'],'das','Altpapier'],['Ein kleiner Garten',['klein','Garten'],'der','Kleingarten'],
+ ['Ein Salat aus Obst',['Obst','Salat'],'der','Obstsalat'],['Ein Haus im Garten',['Garten','Haus'],'das','Gartenhaus'],
+ ['Eine Flasche für Wasser',['Wasser','Flasche'],'die','Wasserflasche'],['Eine Rutsche mit Wasser',['Wasser','Rutsche'],'die','Wasserrutsche'],
+ ['Ein Tropfen Regen',['Regen','Tropfen'],'der','Regentropfen'],['Ein Mann aus Schnee',['Schnee','Mann'],'der','Schneemann'],
+ ['Ein Ball für den Fuß',['Fuß','Ball'],'der','Fußball'],['Eine Tasche für die Schule',['Schule','Tasche'],'die','Schultasche'],
+ ['Ein Strauß aus Blumen',['Blume','Strauß'],'der','Blumenstrauß'],['Ein Baum zu Weihnachten',['Weihnachten','Baum'],'der','Weihnachtsbaum'],
+ ['Ein Markt zu Weihnachten',['Weihnachten','Markt'],'der','Weihnachtsmarkt'],['Ein Geschenk zum Geburtstag',['Geburtstag','Geschenk'],'das','Geburtstagsgeschenk'],
+ ['Eine Flocke aus Schnee',['Schnee','Flocke'],'die','Schneeflocke'],['Eine Bürste für die Zähne',['Zahn','Bürste'],'die','Zahnbürste'],
+ ['Ein Platz zum Spielen',['spielen','Platz'],'der','Spielplatz'],['Eine Dose für das Brot',['Brot','Dose'],'die','Brotdose'],
+ ['Ein Zimmer zum Schlafen',['schlafen','Zimmer'],'das','Schlafzimmer'],['Ein Hof an der Schule',['Schule','Hof'],'der','Schulhof'],
+ ['Eine Tür am Haus',['Haus','Tür'],'die','Haustür'],['Ein Hemd für die Nacht',['Nacht','Hemd'],'das','Nachthemd'],
+ ['Ein Becken zum Schwimmen',['schwimmen','Becken'],'das','Schwimmbecken'],['Ein Zug aus Spielzeug',['Spielzeug','Zug'],'der','Spielzeugzug']
+];
+const changed=(p,a)=>(p[0]+p[1]).toLowerCase()!==a.toLowerCase();
+const kompo=[
+ ...KB.map(([m,p,art,a])=>B(m,p,art,a,`Zuerst das Bestimmungswort, dann das Grundwort: ${p[0]} + ${p[1]} → ${art} ${a}. Der Artikel kommt vom Grundwort.`+(changed(p,a)?` Achtung, beim Zusammensetzen ändert sich etwas: ${a}.`:''))),
+ ...KB.filter((_,i)=>i%2===0).map(([m,p,art,a])=>W(`${m} → ${art} …`,a,`${p[0]} + ${p[1]} → ${a}. Nomen schreibst du groß.`)),
+ ...[['Apfelkuchen','Apelkuchen','Äpfelkuchen'],['Liegestuhl','Liegestuhel','Liegstuhl'],['Fahrrad','Farrad','Fahrad'],['Kühlschrank','Künschrank','Kühlschank'],['Großstadt','Grosstadt','Großtadt'],['Rechenheft','Rechnenheft','Rechenhefft'],['Lesebuch','Lesenbuch','Lessebuch'],['Schneidebrett','Schneidebret','Schneitebrett'],['Weihnachtsbaum','Weihnachtbaum','Weinachtsbaum'],['Blumenstrauß','Blumestrauß','Blumenstraus'],['Sonnenschirm','Sonneschirm','Sonnenschierm'],['Turnschuh','Turnschu','Turnschuch'],['Wasserfall','Wasserfal','Wassafall'],['Schneemann','Schneeman','Schnemann'],['Zahnbürste','Zahnbürschte','Zanbürste'],['Spielplatz','Spielplaz','Spiehlplatz']]
+   .map(o=>C('Welches Wort ist richtig geschrieben?',o,`Richtig ist: ${o[0]}. Zerlege das Wort in seine Teile, dann siehst du jeden Buchstaben.`)),
+ ...[['die Hand','der Ball','Handball','der'],['die Nacht','das Hemd','Nachthemd','das'],['der Schnee','die Flocke','Schneeflocke','die'],['das Haus','die Tür','Haustür','die'],['die Schule','der Hof','Schulhof','der'],['das Brot','die Dose','Brotdose','die'],['der Zahn','die Bürste','Zahnbürste','die'],['das Spiel','der Platz','Spielplatz','der'],['die Sonne','die Brille','Sonnenbrille','die'],['der Fuß','der Ball','Fußball','der'],['das Wasser','der Ball','Wasserball','der'],['die Tomate','die Soße','Tomatensoße','die'],['der Winter','die Jacke','Winterjacke','die'],['das Auto','das Rad','Autorad','das']]
+   .map(([x,y,a,art])=>C(`${x} + ${y} → ▢ ${a}`,[art,...['der','die','das'].filter(z=>z!==art)],`Der Artikel kommt vom Grundwort, dem hinteren Wort: ${y} → ${art} ${a}.`))
+];
+
+// Adjektive zusammensetzen
+const AD=[
+ ['Die Schokolade ist so weich wie Butter. Sie ist …','Butter','weich','butterweich'],['Das Auto ist so schnell wie der Blitz. Es ist …','Blitz','schnell','blitzschnell'],
+ ['Die Jacke ist so blau wie der Himmel. Sie ist …','Himmel','blau','himmelblau'],['Die Melone ist so süß wie Honig. Sie ist …','Honig','süß','honigsüß'],
+ ['Das Wasser ist so kalt wie Eis. Es ist …','Eis','kalt','eiskalt'],['Beim Gewitter war es so hell wie am Tag. Es war …','Tag','hell','taghell'],
+ ['Die Welle ist so hoch wie ein Haus. Sie ist …','Haus','hoch','haushoch'],['Der Turm ist so groß wie ein Riese. Er ist …','Riese','groß','riesengroß'],
+ ['Das Bild ist so schön wie ein Gemälde. Es ist …','Bild','schön','bildschön'],['Der Boden ist so trocken wie Staub. Er ist …','Staub','trocken','staubtrocken'],
+ ['Die Zähne vom Hai sind so scharf wie Messer. Sie sind …','Messer','scharf','messerscharf'],['Die Straße ist so glatt wie ein Spiegel. Sie ist …','Spiegel','glatt','spiegelglatt'],
+ ['Der Ballon ist so leicht wie eine Feder. Er ist …','Feder','leicht','federleicht'],['Der Rucksack ist so schwer wie Blei. Er ist …','Blei','schwer','bleischwer'],
+ ['Sein Kopf ist so rot wie eine Tomate. Er ist …','Tomate','rot','tomatenrot'],['Das Kleid ist so gelb wie die Sonne. Es ist …','Sonne','gelb','sonnengelb'],
+ ['Der Hase ist so weiß wie Schnee. Er ist …','Schnee','weiß','schneeweiß'],['Die Katze ist so schwarz wie Pech. Sie ist …','Pech','schwarz','pechschwarz'],
+ ['Die Wiese ist so grün wie Gras. Sie ist …','Gras','grün','grasgrün'],['Das Eichhörnchen ist so flink wie ein Wiesel. Es ist …','Wiesel','flink','wieselflink'],
+ ['Papa ist so stark wie ein Bär. Er ist …','Bär','stark','bärenstark'],['Nach dem Training bin ich so müde wie ein Hund. Ich bin …','Hund','müde','hundemüde'],
+ ['Im Regen wurde ich so nass wie ein Pudel. Ich bin …','Pudel','nass','pudelnass'],['Das alte Brot ist so hart wie Stein. Es ist …','Stein','hart','steinhart'],
+ ['Das Wasser im See ist so klar wie Glas. Es ist …','Glas','klar','glasklar'],['Die Soße schmeckt süß und sauer. Sie ist …','süß','sauer','süßsauer'],
+ ['Ihre Haare sind hell und blond. Sie sind …','hell','blond','hellblond'],['Das Meer ist dunkel und blau. Es ist …','dunkel','blau','dunkelblau'],
+ ['Das Wasser ist nicht heiß, nur lau und warm. Es ist …','lau','warm','lauwarm'],['Der Teddy ist so weich, dass man mit ihm kuscheln will. Er ist …','kuscheln','weich','kuschelweich'],
+ ['Tim ist so faul, dass es stinkt. Er ist …','stinken','faul','stinkfaul'],['Meine Jacke ist so nass, dass sie tropft. Sie ist …','tropfen','nass','tropfnass'],
+ ['Das Fenster ist so sauber, dass es blitzt. Es ist …','blitzen','sauber','blitzsauber'],['Die Mütze war so billig, dass man darüber spottet. Sie war …','spotten','billig','spottbillig'],
+ ['Im Winter ist es bitter und kalt. Es ist …','bitter','kalt','bitterkalt'],['Lena hat keine Lust zu schreiben. Sie ist …','schreiben','faul','schreibfaul']
+];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const adj=[
+ ...AD.map(([q,x,y,a])=>B(q,[x,y],null,a,`${x} + ${y} → ${a}. Zusammengesetzte Adjektive schreibst du klein.`)),
+ ...AD.map(([q,x,y,a])=>W(q,a,`${x} + ${y} → ${a}. Zusammengesetzte Adjektive schreibst du klein.`)),
+ ...AD.map(([q,x,y,a])=>C(q,[a,cap(a),(y+x).toLowerCase()],`Richtig ist „${a}“: zuerst ${x}, dann ${y}, und alles klein.`)),
+ ...[['„Es ist kalt.“','„Es ist eiskalt.“','„Es ist Eiskalt.“'],['„Die Straße war glatt.“','„Die Straße war spiegelglatt.“','„Die Straße war glattspiegel.“'],['„Ella fühlte sich elend.“','„Ella fühlte sich hundeelend.“','„Ella fühlte sich Hundeelend.“'],['„Das Rad ist neu.“','„Das Rad ist nagelneu.“','„Das Rad ist Nagelneu.“']]
+   .map(([a,b,c])=>C(`Mach den Satz spannender: ${a}`,[b,c,a],`Zusammengesetzte Adjektive machen Sätze genauer und spannender. Und sie werden kleingeschrieben.`))
+];
+
+// Wortarten
+const WN={N:'Nomen',V:'Verb',A:'Adjektiv'};
+const WA=[['Wundertüte','das Wunder + die Tüte','NN'],['Drehstuhl','drehen + der Stuhl','VN'],['Altpapier','alt + das Papier','AN'],['messerscharf','das Messer + scharf','NA'],['hellblond','hell + blond','AA'],['Schreibtisch','schreiben + der Tisch','VN'],['Kühlschrank','kühl + der Schrank','AN'],['Liegestuhl','liegen + der Stuhl','VN'],['Baumhaus','der Baum + das Haus','NN'],['butterweich','die Butter + weich','NA'],['stinkfaul','stinken + faul','VA'],['süßsauer','süß + sauer','AA'],['Großstadt','groß + die Stadt','AN'],['Lesebuch','lesen + das Buch','VN'],['himmelblau','der Himmel + blau','NA'],['Braunbär','braun + der Bär','AN'],['Fahrrad','fahren + das Rad','VN'],['Schneemann','der Schnee + der Mann','NN'],['blitzschnell','der Blitz + schnell','NA'],['kuschelweich','kuscheln + weich','VA'],['dunkelblau','dunkel + blau','AA'],['Rechenheft','rechnen + das Heft','VN'],['tropfnass','tropfen + nass','VA'],['Schnellstraße','schnell + die Straße','AN'],['Turnschuh','turnen + der Schuh','VN'],['Apfelkuchen','der Apfel + der Kuchen','NN'],['eiskalt','das Eis + kalt','NA'],['lauwarm','lau + warm','AA'],['Kaufhaus','kaufen + das Haus','VN'],['blitzsauber','blitzen + sauber','VA']];
+const WT=['NN','VN','AN','NA','AA','VA'],wl=k=>WN[k[0]]+' + '+WN[k[1]];
+const strip=s=>s.replace(/^(der|die|das) /,'');
+const WK=[['kuscheln','V'],['sauber','A'],['Tropfen','N'],['blitzen','V'],['freudig','A'],['Spiegel','N'],['spotten','V'],['billig','A'],['Wasser','N'],['schreiben','V'],['faul','A'],['Regen','N'],['nass','A'],['schwimmen','V'],['Wolke','N'],['weich','A'],['stinken','V'],['Garten','N'],['bitter','A'],['rechnen','V'],['Freude','N'],['tropfen','V'],['glatt','A'],['Rutsche','N']];
+const WS=[['Trinkwasser','G'],['Spülwasser','G'],['Salzwasser','G'],['Regenwasser','G'],['Süßwasser','G'],['Mineralwasser','G'],['Wasserfall','B'],['Wasserleitung','B'],['Wasserflasche','B'],['Wassertropfen','B'],['Wasserrutsche','B'],['Wasserball','B']];
+const wortart=[
+ ...WA.map(([w,d,k])=>C(`Aus welchen Wortarten ist „${w}“ gebaut? (${d})`,[wl(k),...shuffle(WT.filter(x=>x!==k)).slice(0,2).map(wl)],`${d.split(' + ').map((p,i)=>strip(p)+' ist '+(k[i]==='N'?'ein Nomen':k[i]==='V'?'ein Verb':'ein Adjektiv')).join(', ')}.`)),
+ ...WK.map(([w,k])=>C(`Welche Wortart ist „${w}“?`,[WN[k],...['Nomen','Verb','Adjektiv'].filter(x=>x!==WN[k])],k==='N'?'Nomen sind Dinge, Lebewesen oder Gefühle. Man schreibt sie groß.':k==='V'?'Verben sagen, was man tut: ich '+w.replace(/n$/,'').replace(/e$/,'')+'e …':'Adjektive sagen, wie etwas ist: Das ist '+w+'.')),
+ ...KB.filter((_,i)=>i%2===1).map(([m,p,art,a])=>C(`Was ist das Grundwort in „${a}“?`,[p[1],p[0]],`Das Grundwort steht hinten und sagt, was es ist: ${art==='die'?'Eine':'Ein'} ${a} ist ${art==='die'?'eine':'ein'} ${p[1]}.`)),
+ ...KB.filter((_,i)=>i%3===0).map(([m,p,art,a])=>C(`Was ist das Bestimmungswort in „${a}“?`,[p[0],p[1]],`Das Bestimmungswort steht vorne und sagt genauer, was für ein${art==='die'?'e':''} ${p[1]} es ist: ${p[0]}.`)),
+ ...AD.filter((_,i)=>i%3===0).map(([q,x,y,a])=>C(`Was ist das Grundwort in „${a}“?`,[y,x],`Das Grundwort steht hinten: ${a} heißt, es ist sehr ${y}.`)),
+ ...WS.map(([w,k])=>C(`Ist „Wasser“ in „${w}“ das Grundwort oder das Bestimmungswort?`,k==='G'?['Grundwort','Bestimmungswort']:['Bestimmungswort','Grundwort'],k==='G'?'Wasser steht hinten, also ist es das Grundwort.':'Wasser steht vorne, also ist es das Bestimmungswort.'))
+];
+
+// Satzzeichen und Satzarten
+const PS=[
+ ['Meine Mütze ist weg','.'],['Lulu und Ben gehen in den Skatepark','.'],['Die Geburtstagsparty findet im Garten statt','.'],['Wir hängen Lampions in die Bäume','.'],['Abends grillen wir Würstchen','.'],['Die Nachbarn kommen auch zum Fest','.'],['Sie bringen ihren Hund zur Party mit','.'],['Opa hat nächste Woche Geburtstag','.'],['Wir machen ein Gutscheinheft','.'],['Ich habe Bastelpapier','.'],['Deutschland liegt in Europa','.'],['Die Kinder trainieren auch im Winter','.'],['Lulu ist wirklich mutig','.'],
+ ['Liegt sie im Flur','?'],['Wo kann sie denn sein','?'],['Was soll denn schon passieren','?'],['Wann kommt Mama aus dem Büro','?'],['Was machst du heute Nachmittag','?'],['Wo habe ich nur die Brille hingelegt','?'],['Warum krabbelst du unter den Tisch','?'],['Kommt Onkel Paul auch zum Spiel','?'],['Trinkst du aus der Flasche oder aus einem Glas','?'],['Was wollen wir ihm schenken','?'],['Wollen wir etwas basteln','?'],['Haben wir alte Materialien','?'],['Streichen wir heute das Wohnzimmer','?'],
+ ['So ein Mist','!a'],['Wow, eine riesige Halfpipe','!a'],['Immer verbummelst du alles','!a'],['Das ist eine tolle Idee','!a'],['Stimmt genau','!a'],['Juhu, endlich Ferien','!a'],
+ ['Schau genau','!f'],['Such sie doch','!f'],['Fahr los','!f'],['Hol das Buch für mich','!f'],['Komm in die Küche','!f'],['Mach das Fenster zu','!f'],['Gieß bitte die Blumen','!f'],['Deck den Tisch','!f'],['Hol es, bitte','!f'],['Komm schnell','!f']
+];
+const SA={'.':'Aussagesatz','?':'Fragesatz','!a':'Ausrufesatz','!f':'Aufforderungssatz'};
+const SW={'.':'Das ist eine Aussage. Am Ende steht ein Punkt.','?':'Das ist eine Frage. Am Ende steht ein Fragezeichen.','!a':'Das ist ein Ausruf. Am Ende steht ein Ausrufezeichen.','!f':'Das ist eine Aufforderung. Am Ende steht ein Ausrufezeichen.'};
+const punkt=[
+ ...PS.map(([s,k])=>C(s+'▢',[k[0],...['.','?','!'].filter(x=>x!==k[0])],SW[k])),
+ ...PS.filter((_,i)=>i%2===0).map(([s,k])=>C(`Welche Satzart ist das? „${s}${k[0]}“`,[SA[k],...shuffle(Object.values(SA).filter(x=>x!==SA[k])).slice(0,2)],SW[k])),
+ ...[['▢ kommt Mama aus dem Büro?','Wann','Wer','Was'],['▢ machst du heute Nachmittag?','Was','Wo','Wer'],['▢ habe ich nur die Brille hingelegt?','Wo','Was','Wer'],['▢ krabbelst du unter den Tisch?','Warum','Wer','Welche'],['▢ wohnt in dem roten Haus?','Wer','Wo','Wie'],['▢ alt bist du?','Wie','Wo','Was'],['▢ Farbe hat dein Fahrrad?','Welche','Wer','Wo'],['▢ spät ist es?','Wie','Wann','Wer'],['▢ du mir die Marmelade?','Gibst','Geben','Gib'],['▢ Onkel Paul auch zum Spiel?','Kommt','Kommen','Komm'],['▢ du aus der Flasche?','Trinkst','Trinken','Trink']]
+   .map(([q,...o])=>C(q,o,'Ein Fragesatz beginnt oft mit einem Fragewort (Wer? Was? Wo? Wann? Wie? Warum?) oder mit dem Verb.')),
+ ...[['Wir streichen heute das Wohnzimmer.','Streichen wir heute das Wohnzimmer?','Wir streichen heute das Wohnzimmer?','Streichen wir heute das Wohnzimmer.'],['Die Kinder trainieren auch im Winter.','Trainieren die Kinder auch im Winter?','Die Kinder trainieren auch im Winter?','Trainieren die Kinder auch im Winter.'],['Deutschland liegt in Europa.','Liegt Deutschland in Europa?','Deutschland liegt in Europa?','Liegt Deutschland in Europa.'],['Du hast heute Zeit.','Hast du heute Zeit?','Du hast heute Zeit?','Hast du heute Zeit.']]
+   .map(([s,...o])=>C(`Mach daraus eine Frage: „${s}“`,o,'Bei einer Frage rutscht das Verb nach vorne, und am Ende steht ein Fragezeichen.')),
+ ...[['Du holst das Buch für mich.','Hol das Buch für mich!','Du holst das Buch für mich!','Holst du das Buch für mich?'],['Du kommst in die Küche.','Komm in die Küche!','Du kommst in die Küche!','Kommst du in die Küche?'],['Du deckst den Tisch.','Deck den Tisch!','Du deckst den Tisch!','Deckst du den Tisch?'],['Du machst das Fenster zu.','Mach das Fenster zu!','Du machst das Fenster zu!','Machst du das Fenster zu?'],['Du gießt die Blumen.','Gieß die Blumen!','Du gießt die Blumen!','Gießt du die Blumen?']]
+   .map(([s,...o])=>C(`Mach daraus eine Aufforderung: „${s}“`,o,'Bei einer Aufforderung steht das Verb vorne, das „du“ fällt weg, und am Ende steht ein Ausrufezeichen.'))
+];
+
+// Wörtliche Rede
+const VORNE='Begleitsatz vorne: Doppelpunkt, dann „ … “. Das Satzzeichen der Rede steht vor dem “.';
+const HINTEN='Begleitsatz hinten: „ … “, dann ein Komma. Ein Punkt in der Rede fällt weg, ? und ! bleiben.';
+const RP=[
+ ['Oma fragt▢ ▢Was ist dein Lieblingsfach▢▢',[':','„','?','“'],1],['▢Sport▢▢▢ ruft Kolja▢',['„','!','“',',','.'],0],
+ ['Elif fragt▢ ▢Wie alt bist du▢▢',[':','„','?','“'],1],['▢Ich bin 9 Jahre alt▢▢ sagt Mats▢',['„','“',',','.'],0],
+ ['Mats fragt▢ ▢Spielst du mit mir▢▢',[':','„','?','“'],1],['▢Gern▢▢▢ antwortet Mats▢',['„','!','“',',','.'],0],
+ ['Die Lehrerin sagt▢ ▢Ich will euch etwas erklären▢▢',[':','„','.','“'],1],['▢Da sind wir gespannt▢▢▢ meint Agnes▢',['„','!','“',',','.'],0],
+ ['Dann fragt sie▢ ▢Wer kann mir ein Beispiel nennen▢▢',[':','„','?','“'],1],['▢Unsinn▢▢▢ ruft Agnes▢',['„','!','“',',','.'],0],
+ ['Liam entgegnet▢ ▢Ja, total gern▢▢',[':','„','!','“'],1],['▢Wann passt es dir▢▢▢ erkundigt sich Samira▢',['„','?','“',',','.'],0],
+ ['▢Um 16 Uhr wäre super▢▢ antwortet Liam▢',['„','“',',','.'],0],['Samira meint▢ ▢Toll! Ich hole dich ab▢▢',[':','„','.','“'],1],
+ ['▢Wo ist meine Mütze▢▢▢ fragt Ben▢',['„','?','“',',','.'],0],['Papa ruft▢ ▢Das Essen ist fertig▢▢',[':','„','!','“'],1],
+ ['▢Ich habe Hunger▢▢ sagt Louis▢',['„','“',',','.'],0],['Mama fragt▢ ▢Hast du deine Hausaufgaben gemacht▢▢',[':','„','?','“'],1],
+ ['Oma antwortet▢ ▢Wir sind gleich fertig▢▢',[':','„','.','“'],1],['▢Pommes wären klasse▢▢▢ ruft Luca▢',['„','!','“',',','.'],0]
+];
+const RB=[['Pommes wären klasse!','ruft Luca',0],['Wie alt bist du?','Elif fragt',1],['Ich hätte Lust auf Kuchen.','meint Emma',0],['Wer ist alles für Salat?','Timus fragt',1],['Gibt es Eis zum Nachtisch?','will Linus wissen',0],['Ich möchte eine Scheibe Brot essen.','sagt Sibel',0],['Spielst du mit mir?','fragt Elif',0],['Das Essen ist fertig!','Papa ruft',1]];
+const rbS=([s,b,f])=>f?`${b}: „${s}“`:`„${s.replace(/\.$/,'')}“, ${b}.`;
+const rede=[
+ ...RP.map(([q,a,f])=>PZ(q,a,f?VORNE:HINTEN)),
+ ...[['Elif fragt: „Wie alt bist du?“','Elif fragt „Wie alt bist du?“','Elif fragt: Wie alt bist du?'],['„Ich bin 9 Jahre alt“, sagt Mats.','„Ich bin 9 Jahre alt.“, sagt Mats.','„Ich bin 9 Jahre alt“ sagt Mats.'],['„Gern!“, antwortet Mats.','„Gern!“ antwortet Mats.','„Gern“!, antwortet Mats.'],['Oma fragt: „Was ist dein Lieblingsfach?“','Oma fragt, „Was ist dein Lieblingsfach?“','Oma fragt: „Was ist dein Lieblingsfach“?'],['„Komm schnell!“, ruft Papa.','„Komm schnell“, ruft Papa!','„Komm schnell!“ ruft Papa.'],['Ben fragt: „Wo ist meine Mütze?“','Ben fragt: „Wo ist meine Mütze“?','Ben fragt „Wo ist meine Mütze?“.'],['„Wir gehen ins Kino“, sagt Mama.','„Wir gehen ins Kino.“, sagt Mama.','„Wir gehen ins Kino“ sagt Mama.'],['Luca ruft: „Pommes wären klasse!“','Luca ruft „Pommes wären klasse!“','Luca ruft: „Pommes wären klasse“!'],['„Hast du Hunger?“, fragt Oma.','„Hast du Hunger“, fragt Oma?','„Hast du Hunger?“ fragt Oma.'],['Emma meint: „Ich hätte Lust auf Kuchen.“','Emma meint: „Ich hätte Lust auf Kuchen“.','Emma meint „Ich hätte Lust auf Kuchen.“']]
+   .map(o=>C('Welcher Satz ist richtig?',o,o[0].includes(': „')?VORNE:HINTEN)),
+ ...RB.map(r=>C(`Was ist der Begleitsatz? ${rbS(r)}`,[r[1],r[0]],'Der Begleitsatz sagt, wer spricht und wie. Er steht nicht in den Redezeichen.')),
+ ...RB.map(r=>C(`Was ist die wörtliche Rede? ${rbS(r)}`,[r[0],r[1]],'Die wörtliche Rede ist das, was gesagt wird. Sie steht in „ “.')),
+ ...[['schwimmt','flüstert','ruft','fragt'],['kocht','antwortet','meint','erklärt'],['malt','brüllt','jubelt','nuschelt'],['rennt','entgegnet','erkundigt sich','fragt'],['schläft','murmelt','schreit','sagt'],['backt','erwidert','erzählt','berichtet']]
+   .map(o=>C('Welches Wort passt NICHT zum Sprechen?',o,`„${o[0]}“ hat nichts mit Sprechen zu tun. Die anderen Wörter kannst du im Begleitsatz benutzen.`)),
+ ...[['Jakob ▢ ganz laut: „Komm!“','brüllt','flüstert','murmelt'],['Pia ▢ leise ins Ohr: „Ich habe ein Geheimnis.“','flüstert','brüllt','jubelt'],['Jakob freut sich und ▢: „Stimmt genau!“','jubelt','murmelt','fragt'],['Pia will etwas wissen und ▢: „Wollen wir basteln?“','fragt','jubelt','befiehlt'],['Tom ▢ mit vollem Mund: „Lecker!“','nuschelt','brüllt','fragt'],['Mama ▢ auf meine Frage: „Ja, gern.“','antwortet','fragt','brüllt']]
+   .map(([q,...o])=>C(q,o,'Wähle ein Verb aus dem Wortfeld „sprechen“, das genau passt. Das macht deine Texte lebendig.'))
+];
+
+// Doppelgänger
+const HM={Mann:'Mann = eine Person. man = alle Leute, irgendwer. Tipp: Passt „jemand“? Dann ist es man.',Paar:'Paar = zwei, die zusammengehören. paar = einige, ein paar.',Rad:'Verlängere das Wort: die Räder → Rad, raten → Rat.',Wal:'Wal = ein Tier im Meer. Wahl kommt von wählen, darum mit h.',fiel:'fiel kommt von fallen. viel = eine große Menge.',Laib:'Laib = ein ganzes Brot. Leib = der Körper.',Stadt:'Stadt = ein Ort mit vielen Häusern. statt = anstatt, stattfinden.',Bund:'Bund = etwas Zusammengebundenes. bunt = mit vielen Farben (bunter → t).',Seite:'Seite = im Buch oder links und rechts. Saite = an Gitarre oder Geige.',Boote:'Boote schwimmen auf dem Wasser (oo). Ein Bote bringt etwas.',malen:'malen = ein Bild machen. mahlen (mit h) = Korn klein machen.',Meer:'Meer = viel Wasser, das Meer. mehr = noch mehr, eine größere Menge.',Lied:'Lied = etwas zum Singen. Lid = Haut über dem Auge.',Wagen:'der Wagen = ein Auto oder Karren (groß). wagen = sich trauen (klein).'};
+const HS=[
+ ['Der ▢ fährt mit dem Auto.','Mann','man','Mann'],['Hier darf ▢ nicht auf dem Rasen spielen.','man','Mann','Mann'],['Mit zehn Jahren darf ▢ noch nicht Auto fahren.','man','Mann','Mann'],['Der ▢ mit dem Hut mäht den Rasen.','Mann','man','Mann'],['Mein Onkel ist ein kluger ▢.','Mann','man','Mann'],['Wie schreibt ▢ das?','man','Mann','Mann'],['Im Kino muss ▢ leise sein.','man','Mann','Mann'],['Ein ▢ mit Bart steht am Bus.','Mann','man','Mann'],['Was kann ▢ hier spielen?','man','Mann','Mann'],['Der Schnee▢ schmilzt in der Sonne.','mann','man','Mann'],
+ ['Ich brauche ein ▢ Handschuhe.','Paar','paar','Paar'],['Ich lese ein ▢ Seiten im Comic.','paar','Paar','Paar'],['Darf ich ein ▢ Gummibärchen naschen?','paar','Paar','Paar'],['Oma und Opa sind ein ▢.','Paar','paar','Paar'],['Ich wünsche mir ein ▢ neue Inliner.','Paar','paar','Paar'],['Ich will ein ▢ Euro verdienen.','paar','Paar','Paar'],['Wir bleiben noch ein ▢ Tage.','paar','Paar','Paar'],['Ich kaufe ein ▢ Socken.','Paar','paar','Paar'],['Ein ▢ Kinder spielen Fußball.','paar','Paar','Paar'],
+ ['Ich fahre mit dem ▢ zur Schule.','Rad','Rat','Rad'],['Opa gibt mir einen guten ▢.','Rat','Rad','Rad'],['Am Fahr▢ ist der Reifen platt.','rad','rat','Rad'],['Kannst du mir einen ▢ geben?','Rat','Rad','Rad'],
+ ['Der ▢ ist das größte Tier im Meer.','Wal','Wahl','Wal'],['Wer gewinnt die ▢?','Wahl','Wal','Wal'],['Du hast die ▢: Eis oder Kuchen?','Wahl','Wal','Wal'],['Ein ▢ springt aus dem Wasser.','Wal','Wahl','Wal'],
+ ['Lotte ▢ vor Schreck vom Stuhl.','fiel','viel','fiel'],['Im Sommer esse ich ▢ Eis.','viel','fiel','fiel'],['Das Glas ▢ auf den Boden.','fiel','viel','fiel'],['Wir haben heute ▢ gelacht.','viel','fiel','fiel'],
+ ['Ich kaufe einen ▢ Brot.','Laib','Leib','Laib'],['Brot ist gut für ▢ und Seele.','Leib','Laib','Laib'],['Der Bäcker backt einen großen ▢ Brot.','Laib','Leib','Laib'],
+ ['Wir fahren heute in die ▢.','Stadt','statt','Stadt'],['Das Fest findet im Garten ▢.','statt','Stadt','Stadt'],['Berlin ist eine große ▢.','Stadt','statt','Stadt'],['▢ Kuchen esse ich lieber Eis.','Statt','Stadt','Stadt'],
+ ['Lewin kauft einen ▢ Blumen.','Bund','bunt','Bund'],['Der Blumenstrauß ist schön ▢.','bunt','Bund','Bund'],['Meine Socken sind ▢ gestreift.','bunt','Bund','Bund'],
+ ['Schlag die ▢ 12 im Buch auf.','Seite','Saite','Seite'],['An der Geige ist eine ▢ gerissen.','Saite','Seite','Seite'],['Geh auf die andere ▢ der Straße.','Seite','Saite','Seite'],
+ ['Die ▢ schaukeln im Hafen.','Boote','Bote','Boote'],['Der ▢ bringt ein Paket.','Bote','Boote','Boote'],['Wir fahren mit dem Ruder▢ über den See.','boot','bot','Boote'],
+ ['Ich ▢ ein Bild für Oma.','male','mahle','malen'],['Der Müller ▢ das Korn zu Mehl.','mahlt','malt','malen'],['Wir ▢ mit Wasserfarben.','malen','mahlen','malen'],
+ ['Im Urlaub baden wir im ▢.','Meer','mehr','Meer'],['Ich möchte noch ▢ Eis.','mehr','Meer','Meer'],['Das ▢ ist heute sehr wild.','Meer','mehr','Meer'],['Ich habe ▢ Murmeln als du.','mehr','Meer','Meer'],
+ ['Wir singen ein ▢.','Lied','Lid','Lied'],['Mir ist etwas ins Auge gefallen, unter das ▢.','Lid','Lied','Lied'],
+ ['Der ▢ steht vor dem Haus.','Wagen','wagen','Wagen'],['Ich ▢ den Sprung ins Wasser.','wage','Wage','Wagen']
+];
+const VL=[['Der Hun▢ bellt laut.','d','t','die Hunde'],['Das Pfer▢ frisst Heu.','d','t','die Pferde'],['Im Wal▢ stehen viele Bäume.','d','t','die Wälder'],['Der Ber▢ ist sehr hoch.','g','k','die Berge'],['Der Zwer▢ hat eine Mütze.','g','k','die Zwerge'],['Ich bin hungri▢.','g','k','hungrige Kinder'],['Das Kal▢ trinkt Milch.','b','p','die Kälber'],['Der Kor▢ ist voller Äpfel.','b','p','die Körbe'],['Meine Han▢ ist kalt.','d','t','die Hände'],['Das Bil▢ hängt an der Wand.','d','t','die Bilder'],['Der Zu▢ fährt ab.','g','k','die Züge'],['Das Kin▢ lacht.','d','t','die Kinder'],['Das alte Brot ist har▢.','t','d','härter'],['Mein Hut ist bun▢.','t','d','bunter'],['Das Ra▢ ist kaputt.','d','t','die Räder'],['Mein Freun▢ kommt mit.','d','t','die Freunde'],['Der Die▢ ist weg.','b','p','die Diebe'],['Die Bur▢ ist alt.','g','k','die Burgen']];
+const FD=[['Der man mit dem Hut mäht den Rasen.','man','Mann','Mann'],['Hier darf Mann nicht parken.','Mann','man','Mann'],['Ich brauche ein neues paar Turnschuhe.','paar','Paar','Paar'],['Ich esse ein Paar Gummibärchen.','Paar','paar','Paar'],['Ich fahre mit dem Rat zur Schule.','Rat','Rad','Rad'],['Oma gibt mir einen guten Rad.','Rad','Rat','Rad'],['Im Meer schwimmt ein großer Wahl.','Wahl','Wal','Wal'],['Im Winter gibt es fiel Schnee.','fiel','viel','fiel'],['Das Glas viel auf den Boden.','viel','fiel','fiel'],['Der Bäcker backt einen Leib Brot.','Leib','Laib','Laib'],['Wir wohnen in einer großen Statt.','Statt','Stadt','Stadt'],['Der Blumenstrauß ist schön bund.','bund','bunt','Bund'],['Lies bitte die Saite 20 vor.','Saite','Seite','Seite'],['Die Mühle malt das Korn.','malt','mahlt','malen'],['Ich will noch meer Eis.','meer','mehr','Meer'],['Wir fahren im Sommer ans Mehr.','Mehr','Meer','Meer'],['Der Hunt bellt im Garten.','Hunt','Hund','V'],['Wir wandern auf den Berk.','Berk','Berg','V'],['Man kann hier gut spielen.','','',''],['Ein paar Kinder spielen Fußball.','','',''],['Der Mann fährt mit dem Rad.','','',''],['Das Fest findet im Garten statt.','','','']];
+const homo=[
+ ...HS.map(([q,a,b,k])=>C(q,[a,b],HM[k])),
+ ...VL.map(([q,a,b,l])=>C(q,[a,b],`Verlängere das Wort, dann hörst du es: ${l} → ${a}.`)),
+ ...FD.map(([q,bad,fix,k])=>F(q,bad,fix,bad?(k==='V'?`Verlängere das Wort: ${fix==='Hund'?'die Hunde':'die Berge'} → ${fix}.`:`Richtig ist „${fix}“. ${HM[k]}`):'Hier ist wirklich alles richtig geschrieben!'))
+];
+
+const P=[
+ {id:'kompo',name:'Wortschmiede',sub:'Nomen zusammenbauen',col:'#ff5a3c',kind:{b:'Bau das Wort zusammen',w:'Schreib das Wort',c:'Wortschmiede'},items:kompo,rule:'Aus zwei Wörtern wird ein neues Wort. Vorne steht das Bestimmungswort, hinten das Grundwort. Der Artikel kommt immer vom Grundwort.',ex:'der Baum + das Haus → das Baumhaus'},
+ {id:'adj',name:'Adjektiv-Vulkan',sub:'butterweich & blitzschnell',col:'#a974ff',kind:{b:'Bau das Adjektiv',w:'Schreib das Adjektiv',c:'Adjektiv-Vulkan'},items:adj,rule:'Zusammengesetzte Adjektive sagen genauer, wie etwas ist, und machen Texte spannender. Du schreibst sie klein.',ex:'so weich wie Butter → butterweich'},
+ {id:'wortart',name:'Wortarten-Wirbel',sub:'Nomen, Verb, Adjektiv',col:'#38b6ff',ring:1,kind:{c:'Wortarten-Wirbel'},items:wortart,rule:'Nomen sind Dinge und Lebewesen (das Haus). Verben sagen, was man tut (lesen). Adjektive sagen, wie etwas ist (schnell). Das Grundwort steht hinten.',ex:'lesen (Verb) + Buch (Nomen) → Lesebuch'},
+ {id:'punkt',name:'Punkt-Planet',sub:'Satzzeichen und Satzarten',col:'#ffc928',ring:1,kind:{c:'Punkt-Planet'},items:punkt,rule:'Aussage → Punkt. Frage → Fragezeichen. Ausruf oder Aufforderung → Ausrufezeichen.',ex:'Liegt sie im Flur? Schau genau!'},
+ {id:'rede',name:'Sprechblasen-Mond',sub:'Wörtliche Rede',col:'#22c993',kind:{p:'Setz die Zeichen der Reihe nach',c:'Sprechblasen-Mond'},items:rede,rule:'Was jemand sagt, steht in „ “. Begleitsatz vorne: Doppelpunkt. Begleitsatz hinten: Komma nach dem “.',ex:'Elif fragt: „Wie alt bist du?“ „Ich bin neun“, sagt Mats.'},
+ {id:'homo',name:'Doppelgänger-Planet',sub:'Mann oder man?',col:'#ff5fae',ring:1,kind:{c:'Welches Wort passt?',f:'Fehler-Detektiv: Tippe das falsche Wort an'},items:homo,rule:'Manche Wörter klingen gleich, werden aber anders geschrieben. Frag dich: Was ist gemeint? Bei d oder t hilft Verlängern.',ex:'Der Mann … / Hier darf man … / Rad (Räder)'},
+ {id:'mix',name:'Mix-Komet',sub:'Von allem etwas',col:'#ff9f1c',mix:1,kind:{},items:[],rule:'Alles durcheinander! Hier zeigst du, was du schon alles kannst.',ex:'Wörter bauen, Satzzeichen, Doppelgänger …'},
+ {id:'train',name:'Trainings-Station',sub:'Deine Knackwörter',col:'#8fd3ff',train:1,kind:{},items:[],rule:'Hier kommen die Aufgaben, die noch knifflig waren. Jede richtige Antwort macht sie leichter, bis sie verschwinden.',ex:'Üben macht stark!'}
+];
+const BY=Object.fromEntries(P.map(p=>[p.id,p]));
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const ITEMS=new Map();
+for(const p of P)for(const it of p.items){it.p=p.id;it.id=hash(it.t+'|'+it.q+'|'+(it.ans||it.o?.[0]||it.bad||(it.a||[]).join('')));ITEMS.set(it.id,it)}
+const POOL={};for(const it of kompo)if(it.t==='b')(POOL.kompo=POOL.kompo||[]).push(...it.parts);for(const it of adj)if(it.t==='b')(POOL.adj=POOL.adj||[]).push(...it.parts);
+
+const SHOP=[
+ {id:'r-white',k:'rocket',name:'Weiße Rakete',cost:0,v:'#ffffff'},{id:'r-gold',k:'rocket',name:'Gold-Rakete',cost:40,v:'#ffc928'},{id:'r-mint',k:'rocket',name:'Minz-Rakete',cost:60,v:'#22c993'},{id:'r-pink',k:'rocket',name:'Pinke Rakete',cost:80,v:'#ff5fae'},{id:'r-rainbow',k:'rocket',name:'Regenbogen-Rakete',cost:150,v:'rainbow'},
+ {id:'h-none',k:'hat',name:'Ohne Hut',cost:0,v:'none'},{id:'h-glasses',k:'hat',name:'Sonnenbrille',cost:30,v:'glasses'},{id:'h-cap',k:'hat',name:'Basecap',cost:50,v:'cap'},{id:'h-phones',k:'hat',name:'Kopfhörer',cost:70,v:'phones'},{id:'h-wizard',k:'hat',name:'Zauberhut',cost:100,v:'wizard'},{id:'h-crown',k:'hat',name:'Krone',cost:160,v:'crown'}
+];
+
+/* ---------- Zustand ---------- */
+const KEY='louis-wort-mission-v1';
+const fresh=()=>({best:{},dust:0,snd:true,len:12,auto:false,miss:{},seen:{},stat:{},days:[],today:{d:'',n:0},own:['r-white','h-none'],rocket:'r-white',hat:'h-none'});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let R=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayBefore=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d-1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const streak=()=>{const set=new Set(S.days);let d=today();if(!set.has(d))d=dayBefore(d);let n=0;while(set.has(d)){n++;d=dayBefore(d)}return n};
+const hatV=()=>(SHOP.find(x=>x.id===S.hat)||{}).v||'none';
+const rocketV=()=>(SHOP.find(x=>x.id===S.rocket)||{}).v||'#ffffff';
+const hardIds=()=>Object.keys(S.miss).filter(id=>S.miss[id]>0&&ITEMS.has(id));
+
+/* ---------- Ton und Sprache ---------- */
+let ac=null;
+const tone=(fs,type='sine',d=.12)=>{if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let t=ac.currentTime;for(const f of fs){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}};
+const say=txt=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const spoken=it=>{const q=it.q.replace(/▢/g,it.t==='p'?'':' Lücke ').replace(/[„“]/g,'');
+ if(it.t==='c')return q+'. '+it.o.join(', oder ')+'?';
+ if(it.t==='b')return q+'. Bau das Wort aus zwei Teilen.';
+ if(it.t==='w')return q+'. Schreib das Wort.';
+ if(it.t==='p')return 'Setz die Satzzeichen: '+q;
+ return 'Finde den Fehler: '+q};
+
+/* ---------- Karte ---------- */
+const show=v=>{for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}};
+const starsRow=n=>[0,1,2].map(i=>STAR(i<n?'#ffc928':'#ffffff40')).join('');
+function head(){
+ $('dustChip').innerHTML=STAR()+' '+S.dust;
+ const st=streak();$('streakChip').innerHTML=FLAME+' '+st+(st===1?' Tag':' Tage');
+ $('sndBtn').innerHTML=SND(S.snd);$('sndBtn').setAttribute('aria-pressed',S.snd);
+}
+function drawMap(){
+ const hard=hardIds().length;
+ const list=P.filter(p=>!p.train||hard>=3);
+ const next=list.find(p=>!S.best[p.id]&&!p.train)||(hard>=3?BY.train:BY.mix);
+ $('map').innerHTML=list.map(p=>`<button class="pl" data-id="${p.id}">${p.id===next.id?rocketSVG(rocketV(),'rocket'):''}${p.train?`<span class="badge">${hard}</span>`:''}${planetSVG(p.col,p.id,p.ring)}<b>${esc(p.name)}</b><small>${esc(p.sub)}</small><span class="st">${S.best[p.id]?starsRow(S.best[p.id]):''}</span></button>`).join('');
+ $('shelf').innerHTML=P.filter(p=>!p.train).map(p=>`<span class="stk ${S.best[p.id]?'':'off'}" title="${esc(p.name)}">${alien(p.col,p.id==='mix'?'crown':'none')}</span>`).join('');
+ const n=S.today.d===today()?S.today.n:0;
+ $('goalDots').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'on':''}">${i<n?STAR('#1c1f3b'):''}</i>`).join('');
+ $('goalTxt').textContent=n>=3?'Geschafft! Alles weitere ist Bonus.':'Noch '+(3-n)+(3-n===1?' Runde':' Runden')+' bis zum Tagesziel.';
+ $('shopIco').innerHTML=rocketSVG(rocketV());$('parIco').innerHTML=CHART;
+ head();
+}
+
+/* ---------- Runde ---------- */
+function pick(items,n){
+ const w=items.map(it=>S.miss[it.id]>0?6+S.miss[it.id]:S.seen[it.id]?1:3);const out=[];const pool=items.slice();
+ while(out.length<n&&pool.length){let sum=w.reduce((a,b)=>a+b,0),r=Math.random()*sum,i=0;while(r>w[i]){r-=w[i];i++}out.push(pool[i]);pool.splice(i,1);w.splice(i,1)}
+ return out;
+}
+let cur=null;
+function intro(id){
+ cur=id;const p=BY[id];
+ $('introKiko').innerHTML=alien(p.col,hatV()).replace('<svg','<svg class="kiko"');
+ $('introSub').textContent=p.sub;$('introName').textContent=p.name;$('introRule').textContent=p.rule;$('introEx').textContent=p.ex;
+ show('vIntro');
+}
+function start(id){
+ const p=BY[id],n=S.len;let items;
+ if(p.mix){const h=pick(BY.homo.items,Math.round(n*.4));const o=pick(['kompo','adj','wortart','punkt','rede'].flatMap(k=>BY[k].items),n-h.length);items=shuffle(h.concat(o))}
+ else if(p.train)items=shuffle(hardIds().map(id=>ITEMS.get(id))).slice(0,n);
+ else items=pick(p.items,n);
+ R={id,q:items,base:items.length,i:0,wrong:0,combo:0,bonus:0,mid:false};
+ $('kiko').innerHTML=alien(p.col,hatV()).replace('<svg','<svg class="kiko" id="kk"');
+ $('say').textContent=rnd(['Los geht\'s!','Bereit, Louis?','Abflug!','Auf geht\'s!']);
+ show('vPlay');ask();
+}
+function ask(){
+ const it=R.q[R.i];R.lock=false;R.err=false;R.tries=0;
+ $('pips').innerHTML=R.q.map((_,k)=>`<i class="${k<R.i?'done':k===R.i?'now':''}"></i>`).join('');
+ $('combo').textContent=R.combo>=2?R.combo+'er-Serie!':'';
+ const p=BY[it.p];$('kind').textContent=p.kind[it.t]||(it.t==='f'?'Fehler-Detektiv: Tippe das falsche Wort an':it.t==='p'?'Setz die Zeichen der Reihe nach':it.t==='b'?'Bau das Wort zusammen':it.t==='w'?'Schreib das Wort':p.name);
+ $('tip').classList.remove('on');$('nextBtn').hidden=true;
+ ({c:rC,b:rB,w:rW,p:rP,f:rF})[it.t](it);
+ if(S.auto)setTimeout(()=>say(spoken(it)),250);
+}
+const ORD='.?!:,„“';
+function rC(it){
+ const ARTS=['der','die','das'],isArt=it.o.length===3&&it.o.every(o=>ARTS.includes(o));
+ const punct=isArt||it.o.every(o=>o.length===1&&ORD.includes(o));
+ const opts=isArt?ARTS:punct?it.o.slice().sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b)):shuffle(it.o);
+ const long=opts.some(o=>o.length>14);
+ $('area').innerHTML=`<div class="q">${esc(it.q).replace('▢','<span class="gap" id="gap">&nbsp;</span>')}</div><div class="opts${long?' long':punct&&opts.length===3?' three':''}" id="opts">${opts.map(o=>`<button class="op">${esc(o)}</button>`).join('')}</div>`;
+ $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;R.lock=true;
+  const ok=b.textContent===it.o[0];
+  for(const x of $('opts').children){x.disabled=true;if(x.textContent===it.o[0])x.classList.add('right')}
+  const g=$('gap');if(g){g.textContent=it.o[0];g.classList.add('fill')}
+  if(ok)good();else{b.classList.add('wrong');miss(it.tip);solved()}};
+}
+function rB(it){
+ const extra=shuffle((POOL[it.p]||[]).filter(x=>!it.parts.includes(x)&&x.toLowerCase()!==it.parts[0].toLowerCase())).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2);
+ const tiles=shuffle(it.parts.concat(extra));let step=0;
+ $('area').innerHTML=`<div class="q">${esc(it.q)}</div><div class="slots"><span class="slot" id="s0"></span>+<span class="slot" id="s1"></span><span class="slot res" id="s2">?</span></div><div class="note" id="bnote">Tippe zuerst auf das vordere Wort.</div><div class="opts" id="opts">${tiles.map(o=>`<button class="op">${esc(o)}</button>`).join('')}</div>`;
+ $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||b.disabled||R.lock)return;
+  if(b.textContent===it.parts[step]){$('s'+step).textContent=b.textContent;$('s'+step).classList.add('fill');b.disabled=true;b.classList.add('used');tone([600+step*200],'triangle',.08);step++;
+   if(step===1)$('bnote').textContent='Jetzt das hintere Wort, das Grundwort.';
+   if(step===2){$('s2').textContent=it.ans;for(const x of $('opts').children)x.disabled=true;
+    if(it.art){$('bnote').textContent=`Welcher Artikel gehört zu „${it.ans}“?`;const o=$('opts');o.className='opts three';o.innerHTML=['der','die','das'].map(a=>`<button class="op">${a}</button>`).join('');
+     o.onclick=e2=>{const a=e2.target.closest('.op');if(!a||R.lock)return;
+      if(a.textContent===it.art){R.lock=true;for(const x of o.children){x.disabled=true}a.classList.add('right');$('s2').textContent=it.art+' '+it.ans;R.err?solved():good()}
+      else{a.classList.add('wrong');a.disabled=true;miss(`Der Artikel kommt vom Grundwort: ${it.parts[1]}. Also: ${it.art} ${it.ans}.`)}}}
+    else{R.lock=true;$('bnote').textContent='';R.err?solved():good()}}}
+  else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);miss(it.tip)}};
+}
+function rW(it){
+ $('area').innerHTML=`<div class="q">${esc(it.q)}</div><form class="wr" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Deine Antwort"><button>Prüfen</button></form><div class="hint" id="wh">Achte auf groß und klein.</div>`;
+ const inp=$('wi');setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);
+ $('wf').onsubmit=e=>{e.preventDefault();if(R.lock)return;const v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;
+  if(v===it.ans){R.lock=true;inp.classList.add('good');inp.disabled=true;R.err?solved():good();return}
+  R.tries++;inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');
+  const caseOnly=v.toLowerCase()===it.ans.toLowerCase();
+  if(R.tries===1){miss(caseOnly?'Fast! Die Buchstaben stimmen, aber achte auf groß und klein.':'Noch nicht ganz. Schau dir den Anfang an und versuch es nochmal.');$('wh').textContent=caseOnly?'Groß oder klein? Versuch es nochmal.':'Tipp: Es fängt so an: „'+it.ans.slice(0,Math.ceil(it.ans.length/2))+'…“';inp.select()}
+  else{R.lock=true;inp.value=it.ans;inp.disabled=true;$('wh').textContent='So schreibt man es: '+it.ans;$('tipTxt').textContent=' '+it.tip;solved()}};
+}
+function rP(it){
+ const parts=it.q.split('▢');let k=0;
+ const html=parts.map((s,i)=>esc(s)+(i<parts.length-1?`<span class="gap" id="pg${i}">&nbsp;</span>`:'')).join('');
+ $('area').innerHTML=`<div class="q">${html}</div><div class="keys" id="opts">${['„','“',':',',','.','?','!'].map(o=>`<button class="op">${o}</button>`).join('')}</div>`;
+ const mark=()=>{for(let i=0;i<it.a.length;i++)$('pg'+i).classList.toggle('cur',i===k)};mark();
+ $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;
+  if(b.textContent===it.a[k]){const g=$('pg'+k);g.textContent=it.a[k];g.classList.add('fill');tone([700+k*60],'triangle',.07);k++;mark();
+   if(k===it.a.length){R.lock=true;R.err?solved():good()}}
+  else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);miss(it.tip)}};
+}
+function rF(it){
+ const words=it.q.split(' ');const clean=w=>w.replace(/[.,!?:„“]/g,'');
+ $('area').innerHTML=`<div class="chips" id="opts">${words.map((w,i)=>`<button class="op" data-i="${i}">${esc(w)}</button>`).join('')}</div><button class="op allok" id="allok">Alles richtig!</button>`;
+ const reveal=()=>{if(!it.bad){$('allok').classList.add('right');return}for(const x of $('opts').children)if(clean(x.textContent)===it.bad){x.classList.add('right');x.innerHTML=`<s>${esc(it.bad)}</s>${esc(x.textContent.replace(it.bad,it.fix))}`}};
+ const done=ok=>{R.lock=true;for(const x of document.querySelectorAll('#area .op'))x.disabled=true;reveal();if(ok)good();else{miss(it.tip);solved()}};
+ $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;const ok=!!it.bad&&clean(b.textContent)===it.bad;if(!ok)b.classList.add('wrong');done(ok)};
+ $('allok').onclick=()=>{if(R.lock)return;const ok=!it.bad;if(!ok)$('allok').classList.add('wrong');done(ok)};
+}
+function kiko(cls){const k=$('kk');if(!k)return;k.classList.remove('yay','oops');void k.offsetWidth;k.classList.add(cls)}
+const YAY=['Stark!','Volltreffer!','Genau so!','Raketenmäßig!','Super, Louis!','Bombe!','Weiter so!','Spitze!','Du rockst!'];
+const NO=['Knapp daneben.','Fast!','Kein Problem.','Gleich hast du es!'];
+function rec(it,ok){
+ const st=S.stat[R.id]=S.stat[R.id]||{r:0,a:0,ok:0};st.a++;if(ok)st.ok++;
+ S.seen[it.id]=1;if(ok){if(S.miss[it.id]&&!it.again)S.miss[it.id]=Math.max(0,S.miss[it.id]-1)}else S.miss[it.id]=(S.miss[it.id]||0)+1;
+}
+function good(){
+ const it=R.q[R.i];rec(it,true);R.combo++;S.dust++;
+ if(R.combo%3===0){S.dust++;R.bonus++;$('say').textContent=R.combo+'er-Serie! Bonusstern!';tone([660,880,1100,1320],'triangle',.1)}
+ else{$('say').textContent=rnd(YAY);tone([660,990],'triangle')}
+ kiko('yay');save();head();setTimeout(next,950);
+}
+function miss(tip){
+ const it=R.q[R.i];
+ if(!R.err){R.err=true;R.wrong++;R.combo=0;rec(it,false);save();if(!it.again)R.q.push({...it,again:1});$('pips').innerHTML+='<i></i>'}
+ $('say').textContent=rnd(NO);tone([260,190],'square',.14);kiko('oops');
+ $('tipTxt').textContent=' '+tip;$('tip').classList.add('on');
+}
+function solved(){$('tip').classList.add('on');if(!$('tipTxt').textContent.trim())$('tipTxt').textContent=' '+(R.q[R.i].tip||'');$('nextBtn').hidden=false;try{$('nextBtn').focus({preventScroll:true})}catch(e){}}
+function next(){
+ R.i++;
+ if(R.i>=R.q.length){breakTime(finish);return}
+ if(R.base>=16&&!R.mid&&R.i===Math.floor(R.base/2)){R.mid=true;breakTime(()=>{show('vPlay');ask()},6000);return}
+ ask();
+}
+function breakTime(cb,ms){
+ show('vBreak');let n=0;const left=ms||8000,box=$('catch'),bar=$('tbar');box.innerHTML='';$('catchCount').textContent='0 gefangen';
+ const t0=Date.now();
+ const spawn=setInterval(()=>{const b=document.createElement('button');b.setAttribute('aria-label','Stern');b.innerHTML=STAR(rnd(['#ffc928','#ff5fae','#22c993','#ffffff']));
+  b.style.left=(10+Math.random()*80)+'%';b.style.top=(12+Math.random()*76)+'%';
+  b.addEventListener('pointerdown',()=>{n++;S.dust++;tone([1200+n*30],'sine',.08);b.remove();$('catchCount').textContent=n+' gefangen';head()});
+  box.appendChild(b);setTimeout(()=>b.remove(),1300)},550);
+ const tick=setInterval(()=>{const l=Math.max(0,left-(Date.now()-t0));bar.style.width=(l/left*100)+'%';
+  if(l<=0){clearInterval(tick);clearInterval(spawn);R.caught=(R.caught||0)+n;save();cb(n)}},100);
+}
+function finish(){
+ const p=BY[R.id],ratio=R.wrong/Math.max(1,R.base),st=R.wrong<=1||ratio<=.1?3:ratio<=.3?2:1;
+ const first=!p.train&&!S.best[p.id];if(!p.train)S.best[p.id]=Math.max(S.best[p.id]||0,st);
+ (S.stat[p.id]=S.stat[p.id]||{r:0,a:0,ok:0}).r++;
+ const d=today();if(!S.days.includes(d))S.days.push(d);if(S.days.length>60)S.days=S.days.slice(-60);
+ if(S.today.d!==d)S.today={d,n:0};S.today.n++;save();
+ $('reward').innerHTML=p.train?planetSVG(p.col,'train'):alien(p.col,p.id==='mix'?'crown':hatV());
+ $('doneTitle').textContent=first?'Neuer Sticker: '+p.name+'!':p.name+' geschafft!';
+ $('doneStars').innerHTML=starsRow(st);
+ const goal=S.today.n===3?' Tagesmission erfüllt!':'';
+ $('doneTxt').textContent=(st===3?'Fast alles richtig. Wahnsinn!':st===2?'Gut gemacht! Beim nächsten Mal holst du drei Sterne.':'Geschafft! Übung macht den Profi.')+` ${R.base-R.wrong} von ${R.base} beim ersten Versuch richtig, ${R.caught||0} Sterne gefangen.`+goal;
+ tone([523,659,784,1046],'triangle',.16);show('vDone');drawMap();
+}
+
+/* ---------- Werkstatt ---------- */
+function drawShop(){
+ const card=x=>{const own=S.own.includes(x.id),on=S.rocket===x.id||S.hat===x.id;
+  const pic=x.k==='rocket'?rocketSVG(x.v):alien('#22c993',x.v);
+  return `<div class="item">${pic}<b>${esc(x.name)}</b>${own?`<button class="${on?'on':'own'}" data-id="${x.id}">${on?'Angezogen':'Anziehen'}</button>`:`<button data-id="${x.id}" ${S.dust<x.cost?'disabled':''}><span class="cost">${STAR()} ${x.cost} kaufen</span></button>`}</div>`};
+ $('shopR').innerHTML=SHOP.filter(x=>x.k==='rocket').map(card).join('');
+ $('shopH').innerHTML=SHOP.filter(x=>x.k==='hat').map(card).join('');
+ head();
+}
+function shopClick(e){const b=e.target.closest('button[data-id]');if(!b)return;const x=SHOP.find(s=>s.id===b.dataset.id);
+ if(!S.own.includes(x.id)){if(S.dust<x.cost)return;S.dust-=x.cost;S.own.push(x.id);tone([523,784,1046],'triangle',.12)}
+ if(x.k==='rocket')S.rocket=x.id;else S.hat=x.id;save();drawShop()}
+
+/* ---------- Eltern ---------- */
+const solution=it=>it.t==='c'?it.o[0]:it.t==='b'?((it.art?it.art+' ':'')+it.ans):it.t==='w'?it.ans:it.t==='f'?(it.bad?it.fix:'alles richtig'):it.q.split('▢').map((s,i)=>s+(it.a[i]||'')).join('');
+function drawPar(){
+ $('lenSeg').innerHTML=[8,12,16,20].map(n=>`<button aria-pressed="${S.len===n}" data-len="${n}">${n}</button>`).join('');
+ $('autoSeg').innerHTML=`<button aria-pressed="${!S.auto}" data-auto="0">Aus</button><button aria-pressed="${S.auto}" data-auto="1">An</button>`;
+ $('statT').innerHTML='<tr><th>Thema</th><th class="n">Runden</th><th class="n">Fragen</th><th class="n">Richtig</th></tr>'+P.filter(p=>!p.mix||1).map(p=>{const s=S.stat[p.id]||{r:0,a:0,ok:0};return `<tr><td>${esc(p.name)}</td><td class="n">${s.r}</td><td class="n">${s.a}</td><td class="n">${s.a?Math.round(s.ok/s.a*100)+' %':'–'}</td></tr>`}).join('');
+ const hard=hardIds().sort((a,b)=>S.miss[b]-S.miss[a]).slice(0,15);
+ $('hardL').innerHTML=hard.length?'<ol>'+hard.map(id=>{const it=ITEMS.get(id);return `<li><b>${esc(solution(it))}</b> <span>(${esc(BY[it.p].name)}, ${S.miss[id]}× falsch)</span></li>`}).join('')+'</ol>':'<p>Noch keine Fehler gesammelt. Sobald Louis spielt, stehen hier die Wörter, die noch geübt werden sollten.</p>';
+ $('resetBtn').textContent='Alles zurücksetzen';$('resetBtn').dataset.c='';
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){drawMap();show('vMap')}});
+$('map').addEventListener('click',e=>{const b=e.target.closest('.pl');if(b){tone([500,700]);intro(b.dataset.id)}});
+$('startBtn').addEventListener('click',()=>start(cur));
+$('introSpk').innerHTML=SPK;$('spk').innerHTML=SPK;
+$('introSpk').addEventListener('click',()=>{const p=BY[cur];say(p.name+'. '+p.rule+' Beispiel: '+p.ex.replace(/[„“]/g,''))});
+$('spk').addEventListener('click',()=>say(spoken(R.q[R.i])));
+$('nextBtn').addEventListener('click',next);
+$('againBtn').addEventListener('click',()=>start(R.id));
+$('sndBtn').addEventListener('click',()=>{S.snd=!S.snd;save();head()});
+$('shopBtn').addEventListener('click',()=>{drawShop();show('vShop')});
+$('shopR').addEventListener('click',shopClick);$('shopH').addEventListener('click',shopClick);
+$('parBtn').addEventListener('click',()=>{drawPar();show('vPar')});
+$('lenSeg').addEventListener('click',e=>{const b=e.target.closest('[data-len]');if(b){S.len=+b.dataset.len;save();drawPar()}});
+$('autoSeg').addEventListener('click',e=>{const b=e.target.closest('[data-auto]');if(b){S.auto=b.dataset.auto==='1';save();drawPar()}});
+$('resetBtn').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){S=fresh();save();drawPar();drawMap();b.textContent='Zurückgesetzt'}else{b.dataset.c='1';b.textContent='Wirklich alles löschen? Nochmal tippen.'}});
+
+function boot(d){
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S={...fresh(),...s}}catch(e){}
+ if(d&&d.best)S={...fresh(),...d};
+ if(![8,12,16,20].includes(S.len))S.len=12;
+ drawMap();
+}
+try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>

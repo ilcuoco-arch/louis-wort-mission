@@ -1,0 +1,16 @@
+{
+  "name": "Louis' Wort-Mission",
+  "short_name": "Wort-Mission",
+  "description": "Deutsch üben im Weltraum: zusammengesetzte Wörter, Wortarten, Satzzeichen, wörtliche Rede und ähnlich klingende Wörter.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f3fc4",
+  "theme_color": "#1f3fc4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
