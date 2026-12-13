@@ -130,7 +130,17 @@ main{flex:1;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-
 .big{font:800 clamp(30px,6vw,46px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
 .intro{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center;max-width:820px;width:100%;margin:auto}
 .intro .card h2{color:var(--ink);margin-bottom:8px}
-.rule{font-size:19px;margin:0 0 12px}
+.rule{font-size:19px;margin:0 0 12px;white-space:pre-line}
+.trick{background:#eaf7d6;border:3px solid #a6e22e;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:18px}
+.trick small{display:block;color:var(--mute);font-size:15px}
+.psent{font:800 clamp(21px,3vw,26px)/1.3 "Baloo 2",sans-serif;margin:6px 0 8px}
+.psent mark{background:#ffe27a;color:var(--ink);padding:0 .2em;border-radius:6px}
+.keys.words{grid-template-columns:repeat(4,minmax(0,1fr))}
+.keys.words .op{font-size:26px;min-height:62px}
+.dk{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.dbtn{display:inline-flex;align-items:center;gap:8px;min-height:56px;border-radius:16px;background:var(--sky);color:#fff;font:800 20px "Baloo 2",sans-serif;padding:0 18px}
+.dbtn svg{width:24px;height:24px}
+.dbtn.alt{background:var(--soft);color:var(--ink)}
 .ex{font:800 24px/1.3 "Baloo 2",sans-serif;background:var(--soft);border-radius:16px;padding:12px 16px;margin:0}
 .catch{position:relative;width:100%;height:min(52vh,420px);background:#0d1f73;border-radius:28px;overflow:hidden;touch-action:manipulation}
 .catch button{position:absolute;width:76px;height:76px;margin:-38px;animation:pop .25s}
@@ -465,14 +475,115 @@ const homo=[
  ...FD.map(([q,bad,fix,k])=>F(q,bad,fix,bad?(k==='V'?`Verlängere das Wort: ${fix==='Hund'?'die Hunde':'die Berge'} → ${fix}.`:`Richtig ist „${fix}“. ${HM[k]}`):'Hier ist wirklich alles richtig geschrieben!'))
 ];
 
+/* ---------- Lernkontrolle 17.12.: neue Übungsblätter ---------- */
+const kbB=([m,p,art,a])=>B(m,p,art,a,`Zuerst das Bestimmungswort, dann das Grundwort: ${p[0]} + ${p[1]} → ${art} ${a}. Der Artikel kommt vom Grundwort.`+(changed(p,a)?` Achtung, beim Zusammensetzen ändert sich etwas: ${a}.`:''));
+const KB2=[
+ ['Ein Stoff zum Kleben',['kleben','Stoff'],'der','Klebstoff'],['Eine Torte mit Sahne',['Sahne','Torte'],'die','Sahnetorte'],['Ein Gummi zum Radieren',['radieren','Gummi'],'der','Radiergummi'],
+ ['Buntes Papier',['bunt','Papier'],'das','Buntpapier'],['Ein Kissen für das Sofa',['Sofa','Kissen'],'das','Sofakissen'],['Ein Spiel mit dem Ball',['Ball','Spiel'],'das','Ballspiel'],
+ ['Eine Uhr, die eine Melodie spielt',['spielen','Uhr'],'die','Spieluhr'],['Ein Block zum Malen',['malen','Block'],'der','Malblock'],['Ein Zug, der schnell fährt',['schnell','Zug'],'der','Schnellzug'],
+ ['Eine grüne Pflanze',['grün','Pflanze'],'die','Grünpflanze'],['Eine Dose für Zucker',['Zucker','Dose'],'die','Zuckerdose'],['Ein Spiel mit Karten',['Karte','Spiel'],'das','Kartenspiel'],
+ ['Ein Spiel auf einem Brett',['Brett','Spiel'],'das','Brettspiel'],['Ein Tisch aus Holz',['Holz','Tisch'],'der','Holztisch'],['Ein Hase, der Angst hat',['Angst','Hase'],'der','Angsthase'],
+ ['Ein frecher Dachs',['frech','Dachs'],'der','Frechdachs'],['Ein Feuer im Lager',['Lager','Feuer'],'das','Lagerfeuer'],['Ein Mann bei der Feuerwehr',['Feuerwehr','Mann'],'der','Feuerwehrmann']
+];
+kompo.push(...KB2.map(kbB),...KB2.map(([m,p,art,a])=>W(`${m} → ${art} …`,a,`${p[0]} + ${p[1]} → ${a}. Nomen schreibst du groß.`)),
+ ...[['Anna begrüßt die Gäste für ihre Party.','die Partygäste','die Gästeparty','die Partygast'],['Sie packt das Geschenk zum Geburtstag aus.','das Geburtstagsgeschenk','das Geburtstaggeschenk','das Geschenkgeburtstag'],['Das Kissen für das Sofa ist weich.','das Sofakissen','das Kissensofa','die Sofakissen'],['Wir spielen ein Spiel mit Karten.','ein Kartenspiel','ein Spielkarten','eine Kartenspiel']]
+   .map(([s,...o])=>C(`Sag es kürzer: „${s}“`,o,`Mit einem zusammengesetzten Wort sagst du es kürzer und genauer: ${o[0]}.`)));
+wortart.push(...KB2.filter((_,i)=>i%2===0).map(([m,p,art,a])=>C(`Was ist das Grundwort in „${a}“?`,[p[1],p[0]],`Das Grundwort steht hinten und sagt, was es ist: ${art==='die'?'Eine':'Ein'} ${a} ist ${art==='die'?'eine':'ein'} ${p[1]}.`)));
+const AD2=[
+ ['Der Fisch ist so glatt wie ein Aal. Er ist …','Aal','glatt','aalglatt'],['Die Krähe ist so schwarz wie ein Rabe. Sie ist …','Rabe','schwarz','rabenschwarz'],['Mia ist so fleißig wie eine Biene. Sie ist …','Biene','fleißig','bienenfleißig'],
+ ['Das Pony ist so fromm wie ein Lamm. Es ist …','Lamm','fromm','lammfromm'],['Der Schmetterling ist so gelb wie eine Zitrone. Er ist …','Zitrone','gelb','zitronengelb'],['Sein Bauch war so rund wie eine Kugel. Er war …','Kugel','rund','kugelrund'],
+ ['Die Neuigkeit ist ganz frisch und noch warm. Sie ist …','brühen','warm','brühwarm'],['Die Kinder sind so vergnügt, dass sie quietschen. Sie sind …','quietschen','vergnügt','quietschvergnügt'],['Der Schuss war so hart, dass es knallte. Er war …','knallen','hart','knallhart'],
+ ['Der Sonnenuntergang ist so schön, dass man sich wundert. Er ist …','wundern','schön','wunderschön'],['Die Wiese ist frisch wie am Morgen mit Tau. Sie ist …','tauen','frisch','taufrisch'],['Das Kissen ist so rot, dass es knallt. Es ist …','knallen','rot','knallrot'],
+ ['Annas Freude ist so groß wie ein Riese. Sie ist …','Riese','groß','riesengroß'],['Die Schere ist so scharf wie ein Messer. Sie ist …','Messer','scharf','messerscharf']
+];
+adj.push(...AD2.map(([q,x,y,a])=>B(q,[x,y],null,a,`${x} + ${y} → ${a}. Manchmal kommen Buchstaben dazu oder fallen weg. Zusammengesetzte Adjektive schreibst du klein.`)),
+ ...AD2.map(([q,x,y,a])=>W(q,a,`${x} + ${y} → ${a}. Zusammengesetzte Adjektive schreibst du klein.`)),
+ ...AD2.map(([q,x,y,a])=>C(q,[a,cap(a),(y+x).toLowerCase()],`Richtig ist „${a}“: zuerst ${x}, dann ${y}, und alles klein.`)),
+ ...[['federleicht','Feder','leicht'],['wunderschön','Wunder','schön'],['zitronengelb','Zitrone','gelb'],['bärenstark','Bär','stark']]
+   .map(([a,x,y])=>C(`Warum schreibt man „${a}“ klein, obwohl „${x}“ großgeschrieben wird?`,[`Weil das Grundwort „${y}“ ein Adjektiv ist.`,`Weil „${x}“ vorne steht.`,'Weil man lange Wörter immer klein schreibt.'],`Das Grundwort steht hinten und bestimmt die Wortart. „${y}“ ist ein Adjektiv, also ist „${a}“ auch ein Adjektiv und wird kleingeschrieben.`)));
+const WA2=[['Angsthase','die Angst + der Hase','NN'],['taubstumm','taub + stumm','AA'],['windstill','der Wind + still','NA'],['Frechdachs','frech + der Dachs','AN'],['Malblock','malen + der Block','VN'],['Schultasche','die Schule + die Tasche','NN'],['Schnellzug','schnell + der Zug','AN'],['Grünpflanze','grün + die Pflanze','AN'],['Zuckerdose','der Zucker + die Dose','NN'],['Klebstoff','kleben + der Stoff','VN'],['Radiergummi','radieren + der Gummi','VN'],['quietschvergnügt','quietschen + vergnügt','VA'],['brühwarm','brühen + warm','VA'],['Buntstift','bunt + der Stift','AN'],['Sahnetorte','die Sahne + die Torte','NN']];
+const SPG=[['Ballspiel','G'],['Brettspiel','G'],['Kartenspiel','G'],['Fußballspiel','G'],['Computerspiel','G'],['Spieluhr','B'],['Spielplatz','B'],['Spielzeug','B'],['Spielkarte','B'],['Spielfeld','B']];
+wortart.push(...WA2.map(([w,d,k])=>C(`Aus welchen Wortarten ist „${w}“ gebaut? (${d})`,[wl(k),...shuffle(WT.filter(x=>x!==k)).slice(0,2).map(wl)],`${d.split(' + ').map((p,i)=>strip(p)+' ist '+(k[i]==='N'?'ein Nomen':k[i]==='V'?'ein Verb':'ein Adjektiv')).join(', ')}.`)),
+ ...SPG.map(([w,k])=>C(`Ist „Spiel“ in „${w}“ das Grundwort oder das Bestimmungswort?`,k==='G'?['Grundwort','Bestimmungswort']:['Bestimmungswort','Grundwort'],k==='G'?'Spiel steht hinten, also ist es das Grundwort.':'Spiel steht vorne, also ist es das Bestimmungswort.')));
+homo.push(...[['Murat hat zu seiner Party ein ▢ Freundinnen und Freunde eingeladen.','paar','Paar','Paar'],['Dieses ▢ Schuhe hat Linus den ganzen Sommer getragen.','Paar','paar','Paar'],['Wo ist mein liebstes ▢ Socken?','Paar','paar','Paar'],['Vor dem Schlafen lese ich immer ein ▢ Seiten.','paar','Paar','Paar'],['Der Zug kommt leider ein ▢ Minuten zu spät.','paar','Paar','Paar'],['Der ▢, der dort steht, trägt einen Hut.','Mann','man','Mann'],['Wenn ▢ früh aufsteht, hat man mehr vom Tag.','man','Mann','Mann'],['Es ist kaputt, da kann ▢ nichts mehr machen!','man','Mann','Mann'],['Manchmal ärgert ▢ sich ohne Grund.','man','Mann','Mann'],['Da drüben auf der Bank sitzt ein sehr alter ▢.','Mann','man','Mann']].map(([q,a,b,k])=>C(q,[a,b],HM[k])));
+punkt.push(...[['Wer hat meinen Farbkasten gesehen','?'],['Was wollen wir denn machen','?'],['Pass auf den Wasserbecher auf','!f'],['Wir gestalten heute Plakate für die Projektwoche','.'],['Hol doch schon mal das Papier','!f'],['Du schaffst das','!a'],['Bleib stehen','!f'],['Gehst du auch hier zur Schule','?'],['Ich bin 83 Jahre alt','.']]
+ .flatMap(([s,k])=>[C(s+'▢',[k[0],...['.','?','!'].filter(x=>x!==k[0])],SW[k]),C(`Welche Satzart ist das? „${s}${k[0]}“`,[SA[k],...shuffle(Object.values(SA).filter(x=>x!==SA[k])).slice(0,2)],SW[k])]));
+const RP2=[
+ ['Das Telefon klingelt. Sara hebt ab und fragt▢ ▢Hallo▢▢',[':','„','?','“'],1],['Eine Frau erkundigt sich▢ ▢Sind deine Eltern zu Hause▢▢',[':','„','?','“'],1],['▢Nein▢▢ antwortet Sara▢',['„','“',',','.'],0],
+ ['▢Hole einen Stift und einen Zettel▢▢▢ fordert die Frau Sara auf▢',['„','!','“',',','.'],0],['Sara bittet▢ ▢Warte bitte▢▢',[':','„','!','“'],1],['▢Was soll ich ausrichten▢▢▢ fragt Sara▢',['„','?','“',',','.'],0],
+ ['▢Stopp▢▢▢ ruft Sara▢',['„','!','“',',','.'],0],['▢Was ist denn▢▢▢ will die Frau wissen▢',['„','?','“',',','.'],0],['Die Lehrerin fragt▢ ▢Was ist wichtiger für uns, die Sonne oder der Mond▢▢',[':','„','?','“'],1],
+ ['▢Natürlich der Mond▢▢▢ ruft Molly▢',['„','!','“',',','.'],0],['▢Warum glaubst du das, Molly▢▢▢ möchte die Lehrerin wissen▢',['„','?','“',',','.'],0],['Molly antwortet▢ ▢Der Mond leuchtet in der Nacht▢▢',[':','„','.','“'],1],
+ ['Der Fußballer schreit▢ ▢Tor! Tor! Tor▢▢',[':','„','!','“'],1],['Die Lehrerin fragt Levinja▢ ▢Wie viel ist drei mal drei▢▢',[':','„','?','“'],1],['▢Neun▢▢ antwortet Levinja▢',['„','“',',','.'],0],
+ ['▢Richtig! Dafür bekommst du neun Gummibärchen▢▢ freut sich die Lehrerin▢',['„','“',',','.'],0]
+];
+rede.push(...RP2.map(([q,a,f])=>PZ(q,a,f?VORNE:HINTEN)),
+ ...[['Frau Müller fragt: „Was gab es gestern zum Mittagessen?“','„Was gab es gestern zum Mittagessen?“, fragt Frau Müller.','„Was gab es gestern zum Mittagessen“, fragt Frau Müller.','„Was gab es gestern zum Mittagessen?“ Frau Müller fragt.'],['Fiete antwortet: „Bei uns gab es Spinat mit Kartoffeln und Ei.“','„Bei uns gab es Spinat mit Kartoffeln und Ei“, antwortet Fiete.','„Bei uns gab es Spinat mit Kartoffeln und Ei.“, antwortet Fiete.','„Bei uns gab es Spinat mit Kartoffeln und Ei“ antwortet Fiete.'],['Jouri ruft: „Das ist ja eklig!“','„Das ist ja eklig!“, ruft Jouri.','„Das ist ja eklig“, ruft Jouri!','„Das ist ja eklig!“ ruft Jouri.'],['Empört erwidert Fiete: „Das ist aber mein Lieblingsessen!“','„Das ist aber mein Lieblingsessen!“, erwidert Fiete empört.','„Das ist aber mein Lieblingsessen“, erwidert Fiete empört!','„Das ist aber mein Lieblingsessen!“ erwidert Fiete empört.'],['Mama sagt: „Wir fahren morgen ans Meer.“','„Wir fahren morgen ans Meer“, sagt Mama.','„Wir fahren morgen ans Meer.“, sagt Mama.','„Wir fahren morgen ans Meer“ sagt Mama.']]
+   .map(([s,...o])=>C(`Stell den Begleitsatz nach hinten: ${s}`,o,HINTEN)),
+ ...[['„Ziehe sofort deine Schuhe aus!“, ▢ Frau Bellersen.','meckert','berichtet','bittet'],['„Kannst du mir bitte helfen?“, ▢ Leon.','bittet','meckert','berichtet'],['Kay ▢: „Die Mathearbeit war gar nicht so schwer.“','berichtet','bittet','meckert'],['Tim ▢: „Wann wird es abends dunkel?“','fragt','ruft','meckert'],['Leo ▢: „Achtung, ich komme!“','ruft','fragt','bittet'],['Amelie ▢: „Morgens trinke ich gern Früchtetee.“','sagt','fragt','meckert']]
+   .map(([q,...o])=>C(q,o,'Das Verb im Begleitsatz verrät, wie jemand spricht: fragen bei Fragen, rufen bei lauten Ausrufen, bitten bei Bitten, meckern wenn jemand schimpft, berichten wenn jemand erzählt.')),
+ ...[['Wer schreit: „Tor! Tor! Tor!“?','der Fußballer','der Bäcker','die Polizistin'],['Wer fragt: „Kannst du das Kind genau beschreiben?“','die Polizistin','der Fußballer','der Bäcker'],['Wer sagt: „Wir haben heute Brezeln im Angebot.“?','der Bäcker','die Polizistin','der Fußballer']]
+   .map(([q,...o])=>C(q,o,'Überleg, wer so etwas sagt. Das schreibst du dann in den Begleitsatz.')));
+
+// Tausch-Trick: den/denn, wen/wenn, in/ihn, im/ihm
+const TT={
+ den:{w:['den','denn'],probe:'einen',yes:'den',map:'„einen“ passt → den, sonst denn.',rule:'Tausch-Trick: Setz „einen“ ein. Passt es, schreibst du den, sonst denn.',why:{den:'„den“ steht vor einem Nomen, so wie „einen“: den Fuchs, in den Wald.',denn:'„denn“ nennt einen Grund (Warum?) oder steht in einer Frage: Was ist denn los?'}},
+ wen:{w:['wen','wenn'],probe:'falls',yes:'wenn',map:'„falls“ passt → wenn, sonst wen.',rule:'Tausch-Trick: Setz „falls“ ein. Passt es, schreibst du wenn, sonst wen.',why:{wenn:'„wenn“ heißt so viel wie „falls“ oder „sobald“: Wenn es regnet, …',wen:'„wen“ fragt nach einer Person: Wen rufst du an? – Den Opa. (wer → wen)'}},
+ ihn:{w:['in','ihn'],probe:'den Opa',yes:'ihn',map:'„den Opa“ passt → ihn, sonst in.',rule:'Tausch-Trick: Setz „den Opa“ ein. Passt es, schreibst du ihn, sonst in.',why:{ihn:'„ihn“ steht für eine Person oder Sache: der Opa → ihn. Ich rufe ihn an.',in:'„in“ sagt, wo oder wohin: in der Schule, in den Park.'}},
+ ihm:{w:['im','ihm'],probe:'in dem',yes:'im',map:'„in dem“ passt → im, sonst ihm.',rule:'Tausch-Trick: Setz „in dem“ ein. Passt es, schreibst du im, sonst ihm.',why:{im:'„im“ ist kurz für „in dem“: im Garten = in dem Garten.',ihm:'„ihm“ steht für eine Person: dem Opa → ihm. Ich helfe ihm.'}}
+};
+const TX={
+ den:[['Heute macht Leo einen Ausflug in ▢ Wald.','den'],['Lisa freut sich, ▢ sie hat heute Geburtstag.','denn'],['Ben sucht sein Buch, ▢ die Leihfrist endet heute.','denn'],['Wir beobachten ▢ Fuchs ganz leise.','den'],['Wir sind ganz leise, ▢ der Fuchs soll nicht erschrecken.','denn'],['Viele Kinder steigen in ▢ Bus.','den'],['Ich ziehe meine Jacke an, ▢ es ist kalt.','denn'],['Mama backt ▢ Kuchen.','den'],['Wo ist ▢ mein Schal?','denn'],['Was machst du ▢ da?','denn'],['Ich rufe ▢ Hund.','den'],['Wir gehen nach Hause, ▢ es regnet.','denn'],['Opa repariert ▢ Zaun.','den'],['Louis isst ein Eis, ▢ es ist heiß.','denn'],['Hast du ▢ Schlüssel gefunden?','den'],['Ich lese gern, ▢ Bücher sind spannend.','denn']],
+ wen:[['▢ es regnet, nehmen wir den Schirm mit.','wenn'],['▢ hast du gestern getroffen?','wen'],['Ich freue mich, ▢ du kommst.','wenn'],['▢ möchtest du einladen?','wen'],['▢ die Sonne scheint, gehen wir schwimmen.','wenn'],['Weißt du, ▢ Mama angerufen hat?','wen'],['Ruf mich an, ▢ du da bist.','wenn'],['▢ fragst du um Hilfe?','wen'],['Ich weiß nicht, ▢ ich zuerst fragen soll.','wen'],['Wir spielen draußen, ▢ es nicht zu kalt ist.','wenn'],['▢ siehst du auf dem Foto?','wen'],['▢ ich Zeit habe, helfe ich dir.','wenn']],
+ ihn:[['Wir gehen ▢ den Park.','in'],['Ich sehe den Hund und rufe ▢.','ihn'],['Der Ball ist weg. Ich suche ▢.','ihn'],['Lena wohnt ▢ Hamburg.','in'],['Tim hat Geburtstag. Wir besuchen ▢.','ihn'],['Die Milch ist ▢ der Flasche.','in'],['Kennst du Paul? Ich mag ▢ sehr.','ihn'],['Ich lege das Buch ▢ die Tasche.','in'],['Wo ist Papa? Ich habe ▢ nicht gesehen.','ihn'],['Wir fahren ▢ den Ferien weg.','in'],['Der Hund bellt. Hörst du ▢?','ihn'],['Im Winter liegt Schnee ▢ den Bergen.','in']],
+ ihm:[['Wir spielen ▢ Garten.','im'],['Ich helfe ▢ beim Tragen.','ihm'],['Der Fisch schwimmt ▢ Teich.','im'],['Gib ▢ bitte den Ball.','ihm'],['Opa hat Geburtstag. Ich schenke ▢ ein Bild.','ihm'],['▢ Winter ist es kalt.','im'],['Ben ist traurig. Ich erzähle ▢ einen Witz.','ihm'],['Die Kinder sitzen ▢ Kreis.','im'],['Paul hat Hunger. Mama gibt ▢ ein Brot.','ihm'],['Das Buch steht ▢ Regal.','im'],['Der Hund wedelt. Ich gebe ▢ einen Knochen.','ihm'],['Die Katze schläft ▢ Korb.','im']]
+};
+const X=(q,k,ans)=>({t:'x',q,k,ans,tip:TT[k].rule+' '+TT[k].why[ans]});
+const capIf=(q,w)=>q.startsWith('▢')?cap(w):w;
+const tausch=[];
+for(const k of Object.keys(TX))TX[k].forEach(([q,a],i)=>{const T=TT[k],o=T.w.find(w=>w!==a),A=capIf(q,a),O=capIf(q,o);
+ tausch.push(X(q,k,a),C(q,[A,O],T.rule+' '+T.why[a]));
+ if(i%2===0)tausch.push(F(q.replace('▢',O),O,A,`Richtig ist „${A}“. ${T.map}`));
+ if(i%4===1)tausch.push(F(q.replace('▢',A),'','','Hier ist alles richtig! '+T.map));});
+const LT=[
+ ['Heute macht Leo einen Ausflug in ▢ Wald. Er packt ▢ Rucksack, ▢ er will picknicken. Leo ist froh, ▢ die Sonne scheint.',['den','den','denn','denn'],['den','denn']],
+ ['Wir beobachten ▢ Fuchs ganz leise, ▢ er soll sich nicht erschrecken. Um zur Schule zu kommen, steigen viele Kinder in ▢ Bus.',['den','denn','den'],['den','denn']],
+ ['Ich spiele draußen, ▢ es nicht regnet. Weißt du, ▢ ich heute treffe? Ich rufe dich an, ▢ ich zu Hause bin.',['wenn','wen','wenn'],['wen','wenn']],
+ ['Mein Hund heißt Bello. Ich nehme ▢ mit ▢ den Park. Bello springt ▢ den Teich. Ich rufe ▢ laut. Dann trockne ich ▢ ab.',['ihn','in','in','ihn','ihn'],['in','ihn']],
+ ['Paul spielt ▢ Garten. Ich bringe ▢ einen Ball. Später sitzen wir ▢ Haus, und ich gebe ▢ einen Kakao.',['im','ihm','im','ihm'],['im','ihm']],
+ ['Tim ist noch ▢ Bad. Ich warte auf ▢, ▢ wir wollen ▢ den Park. Wir gehen los, ▢ er fertig ist. Ich schenke ▢ heute ein Eis.',['im','ihn','denn','in','wenn','ihm'],['den','denn','wen','wenn','in','ihn','im','ihm']]
+];
+tausch.push(...LT.map(([q,a,keys])=>({t:'p',q,a,keys,tip:'Benutze den Tausch-Trick für jede Lücke. '+Object.values(TT).filter(T=>T.w.some(w=>keys.includes(w))).map(T=>T.map).join(' ')})));
+
+// Lernwörter „Das Feuer“
+const LW=[['Feuer','N','Feuer schreibst du mit eu.'],['löschen','V','löschen mit ö und sch.'],['gefährlich','A','gefährlich kommt von Gefahr: ge-fähr-lich, mit ä, h und r.'],['Feuerwehr','N','Feuer + Wehr, Wehr mit h.'],['umgehen','V','um + gehen, gehen mit h.'],['bestimmt','A','bestimmt mit mm, wie stimmen.'],['anzünden','V','an + zünden, mit ü und d.'],['deshalb','-','deshalb mit b am Ende.'],['spenden','V','spenden mit d: er spendet.'],['einzig','A','einzig endet mit -ig.'],['nutzen','V','nutzen mit tz.'],['auslösen','V','aus + lösen, mit ö und s.'],['Brand','N','Brand mit d: die Brände.'],['vorsichtig','A','vor + sichtig, am Ende -ig.'],['Glück','N','Glück mit ck.'],['Funke','N','Funke ist ein Nomen, also groß.']];
+const LTIP=Object.fromEntries(LW.map(([w,,t])=>[w,t]));
+const LS=[['Wir nutzen Feuer zum Kochen.','nutzen'],['Feuer spendet wie die Sonne Licht und Wärme.','spendet'],['Die Feuerwehr hilft bei einem Brand.','Feuerwehr'],['Die Feuerwehr hilft bei einem Brand.','Brand'],['Wenn Funken fliegen, kann es gefährlich werden.','gefährlich'],['Ein einziger Funke genügt, um ein Feuer zu entfachen.','einziger'],['Wir beachten bestimmte Regeln im Umgang mit Feuer.','bestimmte'],['Das Feuer im Kamin muss man anzünden.','anzünden'],['Ein Lagerfeuer kann Licht, Schutz und Wärme spenden.','spenden'],['Ein kleines Feuer kann schnell einen großen Brand auslösen.','auslösen'],['Wir müssen vorsichtig mit Streichhölzern sein.','vorsichtig'],['Im Advent können wir zum Glück häufig Kerzen anzünden.','Glück'],['Lisa arbeitet bei der Feuerwehr, sie ist eine Feuerwehrfrau.','Feuerwehrfrau'],['Timo arbeitet bei der Feuerwehr, er ist ein Feuerwehrmann.','Feuerwehrmann'],['Ein einziger Funke kann viel zerstören.','Funke'],['Wir sollten die gelernten Regeln einhalten.','Regeln'],['Die Feuerwehr kann das Feuer löschen.','löschen'],['Mit Feuer muss man vorsichtig umgehen.','umgehen'],['Es ist kalt, deshalb machen wir ein Feuer.','deshalb'],['Das Feuer ist bestimmt bald aus.','bestimmt'],['Die Wärme eines Feuers ist auch sehr gemütlich.','Wärme'],['Offenes Feuer kann sehr gefährlich sein.','Feuer'],['Tiere nutzen Feuer nicht so wie wir Menschen.','Tiere']];
+const ltip=w=>LTIP[w]||LTIP[Object.keys(LTIP).find(k=>w.toLowerCase().startsWith(k.toLowerCase().slice(0,5)))]||(w[0]===w[0].toUpperCase()?`${w} ist ein Nomen, also groß.`:`Hör genau hin: ${w}.`);
+const D=(q,ans,sayTxt,tip)=>({t:'d',q,ans,say:sayTxt,tip});
+const CJ={löschen:['lösche','löschst','löscht','löschen','löscht','löschen'],spenden:['spende','spendest','spendet','spenden','spendet','spenden'],nutzen:['nutze','nutzt','nutzt','nutzen','nutzt','nutzen'],anzünden:['zünde an','zündest an','zündet an','zünden an','zündet an','zünden an'],auslösen:['löse aus','löst aus','löst aus','lösen aus','löst aus','lösen aus']};
+const PRN=['ich','du','er/sie/es','wir','ihr','sie'],PEND='Endungen: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie -en.';
+const feuer=[
+ ...LS.map(([s,w])=>D(s.replace(w,'▢'),w,s,ltip(w))),
+ ...LW.map(([w,,t])=>D('Hör zu und schreib das Wort: ▢',w,w,t)),
+ ...LW.filter(x=>x[1]!=='-').map(([w,k])=>C(`Welche Wortart ist „${w}“?`,[WN[k],...['Nomen','Verb','Adjektiv'].filter(x=>x!==WN[k])],k==='N'?`${w} ist ein Nomen: der, die oder das passt davor. Nomen schreibt man groß.`:k==='V'?`${w} ist ein Verb: Es sagt, was man tut. Man kann sagen „ich …“.`:`${w} ist ein Adjektiv: Es sagt, wie etwas ist.`)),
+ ...[['gefährlich','gefählich','gefärlich'],['bestimmt','bestimt','bestimmd'],['Feuerwehr','Feuerwer','Feuerweer'],['vorsichtig','forsichtig','vorsichtich'],['Glück','Glük','Glüch'],['anzünden','anzünten','anzündenn'],['einzig','einzich','einzik'],['deshalb','deshalp','desshalb'],['löschen','löschn','lösschen'],['Funke','Funcke','Funkhe'],['auslösen','auslößen','auslössen'],['spenden','spänden','spendn'],['nutzen','nuzen','nutsen'],['Brand','Brant','Brandt'],['umgehen','umgeen','umgehn'],['Feuer','Foier','Feuher']]
+   .map(o=>C('Welches Wort ist richtig geschrieben?',o,LTIP[o[0]])),
+ ...Object.entries(CJ).flatMap(([v,f])=>PRN.map((pr,i)=>C(`${v}: ${pr} ▢`,[f[i],...[...new Set(f)].filter(x=>x!==f[i]).slice(0,2)],(v==='anzünden'||v==='auslösen')?`Bei „${v}“ wandert das „${v.startsWith('an')?'an':'aus'}“ ans Ende: ${pr} ${f[i]}.`:`${pr} ${f[i]}. ${PEND}`))),
+ ...Object.entries(CJ).flatMap(([v,f])=>[1,2].map(i=>W(`${v} → ${PRN[i]} …`,f[i],`${PRN[i]} ${f[i]}. ${PEND}`))),
+ ...[['Ich zünde die Kerze an.','Ich anzünde die Kerze.','Ich zünden die Kerze an.'],['Ein Funke löst den Brand aus.','Ein Funke auslöst den Brand.','Ein Funke löst aus den Brand.'],['Wir gehen vorsichtig mit Feuer um.','Wir umgehen vorsichtig mit Feuer.','Wir gehen um vorsichtig mit Feuer.'],['Die Feuerwehrfrau löscht den Brand.','Die Feuerwehrfrau löschen den Brand.','Die Feuerwehrfrau löschst den Brand.'],['Du spendest Geld für die Feuerwehr.','Du spendet Geld für die Feuerwehr.','Du spenden Geld für die Feuerwehr.']]
+   .map(o=>C('Welcher Satz ist richtig?',o,'Achte auf die Endung des Verbs. Bei anzünden, auslösen und umgehen wandert der erste Teil ans Satzende: ich zünde … an.'))
+];
+
 const P=[
+ {id:'tausch',name:'Tausch-Trick-Planet',sub:'den/denn · wen/wenn · in/ihn · im/ihm',col:'#a6e22e',ring:1,neu:1,kind:{x:'Tausch-Trick',c:'Welches Wort passt?',f:'Fehler-Detektiv: Tippe das falsche Wort an',p:'Lückentext: Setz die Wörter der Reihe nach'},items:tausch,rule:'Setz ein Tausch-Wort in die Lücke und lies den Satz leise vor. Klingt er richtig?\n„einen“ passt → den, sonst denn\n„falls“ passt → wenn, sonst wen\n„den Opa“ passt → ihn, sonst in\n„in dem“ passt → im, sonst ihm',ex:'Wir beobachten … Fuchs. „einen Fuchs“ passt, also: den Fuchs.'},
+ {id:'feuer',name:'Feuer-Wörter',sub:'Lernwörter: Das Feuer',col:'#ff7a2f',neu:1,kind:{d:'Hör-Diktat: Hör zu und schreib',c:'Feuer-Wörter',w:'Schreib die Verbform'},items:feuer,rule:'Die Lernwörter: Feuer, löschen, gefährlich, Feuerwehr, umgehen, bestimmt, anzünden, deshalb, spenden, einzig, nutzen, auslösen, Brand, vorsichtig, Glück, Funke.\nHör genau hin und schreib sauber. Nomen schreibst du groß.',ex:'Die Feuerwehr kann das Feuer löschen.'},
  {id:'kompo',name:'Wortschmiede',sub:'Nomen zusammenbauen',col:'#ff5a3c',kind:{b:'Bau das Wort zusammen',w:'Schreib das Wort',c:'Wortschmiede'},items:kompo,rule:'Aus zwei Wörtern wird ein neues Wort. Vorne steht das Bestimmungswort, hinten das Grundwort. Der Artikel kommt immer vom Grundwort.',ex:'der Baum + das Haus → das Baumhaus'},
  {id:'adj',name:'Adjektiv-Vulkan',sub:'butterweich & blitzschnell',col:'#a974ff',kind:{b:'Bau das Adjektiv',w:'Schreib das Adjektiv',c:'Adjektiv-Vulkan'},items:adj,rule:'Zusammengesetzte Adjektive sagen genauer, wie etwas ist, und machen Texte spannender. Du schreibst sie klein.',ex:'so weich wie Butter → butterweich'},
  {id:'wortart',name:'Wortarten-Wirbel',sub:'Nomen, Verb, Adjektiv',col:'#38b6ff',ring:1,kind:{c:'Wortarten-Wirbel'},items:wortart,rule:'Nomen sind Dinge und Lebewesen (das Haus). Verben sagen, was man tut (lesen). Adjektive sagen, wie etwas ist (schnell). Das Grundwort steht hinten.',ex:'lesen (Verb) + Buch (Nomen) → Lesebuch'},
  {id:'punkt',name:'Punkt-Planet',sub:'Satzzeichen und Satzarten',col:'#ffc928',ring:1,kind:{c:'Punkt-Planet'},items:punkt,rule:'Aussage → Punkt. Frage → Fragezeichen. Ausruf oder Aufforderung → Ausrufezeichen.',ex:'Liegt sie im Flur? Schau genau!'},
  {id:'rede',name:'Sprechblasen-Mond',sub:'Wörtliche Rede',col:'#22c993',kind:{p:'Setz die Zeichen der Reihe nach',c:'Sprechblasen-Mond'},items:rede,rule:'Was jemand sagt, steht in „ “. Begleitsatz vorne: Doppelpunkt. Begleitsatz hinten: Komma nach dem “.',ex:'Elif fragt: „Wie alt bist du?“ „Ich bin neun“, sagt Mats.'},
  {id:'homo',name:'Doppelgänger-Planet',sub:'Mann oder man?',col:'#ff5fae',ring:1,kind:{c:'Welches Wort passt?',f:'Fehler-Detektiv: Tippe das falsche Wort an'},items:homo,rule:'Manche Wörter klingen gleich, werden aber anders geschrieben. Frag dich: Was ist gemeint? Bei d oder t hilft Verlängern.',ex:'Der Mann … / Hier darf man … / Rad (Räder)'},
- {id:'mix',name:'Mix-Komet',sub:'Von allem etwas',col:'#ff9f1c',mix:1,kind:{},items:[],rule:'Alles durcheinander! Hier zeigst du, was du schon alles kannst.',ex:'Wörter bauen, Satzzeichen, Doppelgänger …'},
+ {id:'mix',name:'Mix-Komet',sub:'Generalprobe: alles gemischt',col:'#ff9f1c',mix:1,kind:{},items:[],rule:'Alles durcheinander, wie in der Lernkontrolle! Hier zeigst du, was du schon alles kannst.',ex:'Tausch-Trick, Feuer-Wörter, wörtliche Rede, Wörter bauen …'},
  {id:'train',name:'Trainings-Station',sub:'Deine Knackwörter',col:'#8fd3ff',train:1,kind:{},items:[],rule:'Hier kommen die Aufgaben, die noch knifflig waren. Jede richtige Antwort macht sie leichter, bis sie verschwinden.',ex:'Üben macht stark!'}
 ];
 const BY=Object.fromEntries(P.map(p=>[p.id,p]));
@@ -509,7 +620,9 @@ const spoken=it=>{const q=it.q.replace(/▢/g,it.t==='p'?'':' Lücke ').replace(
  if(it.t==='c')return q+'. '+it.o.join(', oder ')+'?';
  if(it.t==='b')return q+'. Bau das Wort aus zwei Teilen.';
  if(it.t==='w')return q+'. Schreib das Wort.';
- if(it.t==='p')return 'Setz die Satzzeichen: '+q;
+ if(it.t==='p')return (it.keys?'Setz die Wörter ein: ':'Setz die Satzzeichen: ')+q;
+ if(it.t==='d')return it.say;
+ if(it.t==='x'){const T=TT[it.k],pr=it.q.startsWith('▢')?cap(T.probe):T.probe;return q+'. Tausch-Trick: '+it.q.replace('▢',pr)+'. Klingt das richtig?'}
  return 'Finde den Fehler: '+q};
 
 /* ---------- Karte ---------- */
@@ -524,7 +637,7 @@ function drawMap(){
  const hard=hardIds().length;
  const list=P.filter(p=>!p.train||hard>=3);
  const next=list.find(p=>!S.best[p.id]&&!p.train)||(hard>=3?BY.train:BY.mix);
- $('map').innerHTML=list.map(p=>`<button class="pl" data-id="${p.id}">${p.id===next.id?rocketSVG(rocketV(),'rocket'):''}${p.train?`<span class="badge">${hard}</span>`:''}${planetSVG(p.col,p.id,p.ring)}<b>${esc(p.name)}</b><small>${esc(p.sub)}</small><span class="st">${S.best[p.id]?starsRow(S.best[p.id]):''}</span></button>`).join('');
+ $('map').innerHTML=list.map(p=>`<button class="pl" data-id="${p.id}">${p.id===next.id?rocketSVG(rocketV(),'rocket'):''}${p.train?`<span class="badge">${hard}</span>`:p.neu&&!S.best[p.id]?'<span class="badge">Neu</span>':''}${planetSVG(p.col,p.id,p.ring)}<b>${esc(p.name)}</b><small>${esc(p.sub)}</small><span class="st">${S.best[p.id]?starsRow(S.best[p.id]):''}</span></button>`).join('');
  $('shelf').innerHTML=P.filter(p=>!p.train).map(p=>`<span class="stk ${S.best[p.id]?'':'off'}" title="${esc(p.name)}">${alien(p.col,p.id==='mix'?'crown':'none')}</span>`).join('');
  const n=S.today.d===today()?S.today.n:0;
  $('goalDots').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'on':''}">${i<n?STAR('#1c1f3b'):''}</i>`).join('');
@@ -548,7 +661,7 @@ function intro(id){
 }
 function start(id){
  const p=BY[id],n=S.len;let items;
- if(p.mix){const h=pick(BY.homo.items,Math.round(n*.4));const o=pick(['kompo','adj','wortart','punkt','rede'].flatMap(k=>BY[k].items),n-h.length);items=shuffle(h.concat(o))}
+ if(p.mix){const h=pick(BY.tausch.items,Math.round(n*.3));const o=pick(P.filter(x=>!x.mix&&!x.train&&x.id!=='tausch').flatMap(x=>x.items),n-h.length);items=shuffle(h.concat(o))}
  else if(p.train)items=shuffle(hardIds().map(id=>ITEMS.get(id))).slice(0,n);
  else items=pick(p.items,n);
  R={id,q:items,base:items.length,i:0,wrong:0,combo:0,bonus:0,mid:false};
@@ -560,9 +673,9 @@ function ask(){
  const it=R.q[R.i];R.lock=false;R.err=false;R.tries=0;
  $('pips').innerHTML=R.q.map((_,k)=>`<i class="${k<R.i?'done':k===R.i?'now':''}"></i>`).join('');
  $('combo').textContent=R.combo>=2?R.combo+'er-Serie!':'';
- const p=BY[it.p];$('kind').textContent=p.kind[it.t]||(it.t==='f'?'Fehler-Detektiv: Tippe das falsche Wort an':it.t==='p'?'Setz die Zeichen der Reihe nach':it.t==='b'?'Bau das Wort zusammen':it.t==='w'?'Schreib das Wort':p.name);
- $('tip').classList.remove('on');$('nextBtn').hidden=true;
- ({c:rC,b:rB,w:rW,p:rP,f:rF})[it.t](it);
+ const p=BY[it.p];$('kind').textContent=p.kind[it.t]||(it.t==='f'?'Fehler-Detektiv: Tippe das falsche Wort an':it.t==='p'?'Setz die Zeichen der Reihe nach':it.t==='b'?'Bau das Wort zusammen':it.t==='w'?'Schreib das Wort':it.t==='x'?'Tausch-Trick':it.t==='d'?'Hör-Diktat: Hör zu und schreib':p.name);
+ $('tip').classList.remove('on');$('nextBtn').hidden=true;$('tipTxt').textContent='';
+ ({c:rC,b:rB,w:rW,d:rW,p:rP,f:rF,x:rX})[it.t](it);
  if(S.auto)setTimeout(()=>say(spoken(it)),250);
 }
 const ORD='.?!:,„“';
@@ -594,19 +707,43 @@ function rB(it){
   else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);miss(it.tip)}};
 }
 function rW(it){
- $('area').innerHTML=`<div class="q">${esc(it.q)}</div><form class="wr" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Deine Antwort"><button>Prüfen</button></form><div class="hint" id="wh">Achte auf groß und klein.</div>`;
+ const d=it.t==='d',GAP='<span class="gap" id="gap">&nbsp;?&nbsp;</span>';
+ const head=d?`<div class="q">${esc(it.q).replace('▢',GAP)}</div><div class="dk"><button class="dbtn" id="hear" type="button">${SND(true)} Anhören</button><button class="dbtn alt" id="peek" type="button">Kurz zeigen</button></div>`:`<div class="q">${esc(it.q)}</div>`;
+ $('area').innerHTML=head+`<form class="wr" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Deine Antwort"><button>Prüfen</button></form><div class="hint" id="wh">${d?'Hör genau hin und achte auf groß und klein. „Kurz zeigen“ zählt als Hilfe.':'Achte auf groß und klein.'}</div>`;
  const inp=$('wi');setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);
+ const fillGap=()=>{const g=$('gap');if(g){g.textContent=it.ans;g.classList.add('fill')}};
+ if(d){$('hear').onclick=()=>say(it.say);
+  $('peek').onclick=()=>{if(R.lock)return;const g=$('gap');g.textContent=it.ans;g.classList.add('fill');setTimeout(()=>{if(!R.lock){g.innerHTML='&nbsp;?&nbsp;';g.classList.remove('fill')}},1500);if(!R.err)miss('Abgucken ist erlaubt. Dann kommt das Wort am Ende der Runde nochmal. '+it.tip);try{inp.focus({preventScroll:true})}catch(e){}};
+  if(!S.auto)setTimeout(()=>say(it.say),300)}
  $('wf').onsubmit=e=>{e.preventDefault();if(R.lock)return;const v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;
-  if(v===it.ans){R.lock=true;inp.classList.add('good');inp.disabled=true;R.err?solved():good();return}
+  if(v===it.ans){R.lock=true;inp.classList.add('good');inp.disabled=true;fillGap();R.err?solved():good();return}
   R.tries++;inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');
   const caseOnly=v.toLowerCase()===it.ans.toLowerCase();
-  if(R.tries===1){miss(caseOnly?'Fast! Die Buchstaben stimmen, aber achte auf groß und klein.':'Noch nicht ganz. Schau dir den Anfang an und versuch es nochmal.');$('wh').textContent=caseOnly?'Groß oder klein? Versuch es nochmal.':'Tipp: Es fängt so an: „'+it.ans.slice(0,Math.ceil(it.ans.length/2))+'…“';inp.select()}
-  else{R.lock=true;inp.value=it.ans;inp.disabled=true;$('wh').textContent='So schreibt man es: '+it.ans;$('tipTxt').textContent=' '+it.tip;solved()}};
+  if(R.tries===1){miss(caseOnly?'Fast! Die Buchstaben stimmen, aber achte auf groß und klein.':'Noch nicht ganz. Schau dir den Anfang an und versuch es nochmal.');$('wh').textContent=caseOnly?'Groß oder klein? Versuch es nochmal.':d?'Tipp: '+it.tip+' Hör nochmal genau hin.':'Tipp: Es fängt so an: „'+it.ans.slice(0,Math.ceil(it.ans.length/2))+'…“';if(d&&!caseOnly)say(it.say);inp.select()}
+  else{R.lock=true;inp.value=it.ans;inp.disabled=true;fillGap();$('wh').textContent='So schreibt man es: '+it.ans;$('tipTxt').textContent=' '+it.tip;solved()}};
+}
+function rX(it){
+ const T=TT[it.k],cs=it.q.startsWith('▢'),K=s=>cs?cap(s):s,yes=it.ans===T.yes,pr=K(T.probe),probeTxt=it.q.replace('▢',pr);
+ $('area').innerHTML=`<div class="q">${esc(it.q).replace('▢','<span class="gap" id="gap">&nbsp;</span>')}</div><div class="trick"><b>Tausch-Trick:</b> Setz „${esc(pr)}“ in die Lücke und lies leise vor.<p class="psent">${esc(it.q).replace('▢',`<mark>${esc(pr)}</mark>`)}</p><b>Klingt der Satz richtig?</b> <small>Es zählt nur, ob er richtig klingt.</small></div><div class="opts" id="opts"><button class="op" data-v="1">Ja, passt</button><button class="op" data-v="0">Nein, komisch</button></div>`;
+ const step2=()=>{R.lock=false;const o=$('opts');
+  const n=document.createElement('div');n.className='note';n.textContent=`„${pr}“ ${yes?'passt':'passt nicht'}. Merke: ${T.map} Welches Wort gehört in die Lücke?`;o.before(n);
+  o.innerHTML=T.w.map(w=>`<button class="op">${esc(K(w))}</button>`).join('');
+  o.onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;R.lock=true;const A=K(it.ans),ok=b.textContent===A;
+   for(const x of o.children){x.disabled=true;if(x.textContent===A)x.classList.add('right')}
+   const g=$('gap');g.textContent=A;g.classList.add('fill');
+   if(ok&&!R.err){good();return}
+   if(!ok){b.classList.add('wrong');miss(T.rule+' '+T.why[it.ans])}else $('tipTxt').textContent+=' '+T.why[it.ans];
+   solved()}};
+ $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;R.lock=true;const ok=(b.dataset.v==='1')===yes;
+  for(const x of $('opts').children){x.disabled=true;if((x.dataset.v==='1')===yes)x.classList.add('right')}
+  if(ok)tone([700],'triangle',.08);else{b.classList.add('wrong');miss(`Lies genau: „${probeTxt}“ ${yes?'Das klingt richtig.':'Das klingt komisch.'}`)}
+  setTimeout(step2,ok?450:1100)};
 }
 function rP(it){
  const parts=it.q.split('▢');let k=0;
  const html=parts.map((s,i)=>esc(s)+(i<parts.length-1?`<span class="gap" id="pg${i}">&nbsp;</span>`:'')).join('');
- $('area').innerHTML=`<div class="q">${html}</div><div class="keys" id="opts">${['„','“',':',',','.','?','!'].map(o=>`<button class="op">${o}</button>`).join('')}</div>`;
+ const keys=it.keys||['„','“',':',',','.','?','!'];
+ $('area').innerHTML=`<div class="q">${html}</div><div class="keys${it.keys?' words':''}" id="opts">${keys.map(o=>`<button class="op">${esc(o)}</button>`).join('')}</div>`;
  const mark=()=>{for(let i=0;i<it.a.length;i++)$('pg'+i).classList.toggle('cur',i===k)};mark();
  $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||R.lock)return;
   if(b.textContent===it.a[k]){const g=$('pg'+k);g.textContent=it.a[k];g.classList.add('fill');tone([700+k*60],'triangle',.07);k++;mark();
@@ -685,7 +822,7 @@ function shopClick(e){const b=e.target.closest('button[data-id]');if(!b)return;c
  if(x.k==='rocket')S.rocket=x.id;else S.hat=x.id;save();drawShop()}
 
 /* ---------- Eltern ---------- */
-const solution=it=>it.t==='c'?it.o[0]:it.t==='b'?((it.art?it.art+' ':'')+it.ans):it.t==='w'?it.ans:it.t==='f'?(it.bad?it.fix:'alles richtig'):it.q.split('▢').map((s,i)=>s+(it.a[i]||'')).join('');
+const solution=it=>it.t==='c'?(it.q.includes('▢')&&it.o[0].length<15?it.q.replace('▢',it.o[0]):it.o[0]):it.t==='b'?((it.art?it.art+' ':'')+it.ans):it.t==='w'||it.t==='d'?it.ans:it.t==='x'?it.q.replace('▢',it.q.startsWith('▢')?cap(it.ans):it.ans):it.t==='f'?(it.bad?it.fix:'alles richtig'):it.q.split('▢').map((s,i)=>s+(it.a[i]||'')).join('');
 function drawPar(){
  $('lenSeg').innerHTML=[8,12,16,20].map(n=>`<button aria-pressed="${S.len===n}" data-len="${n}">${n}</button>`).join('');
  $('autoSeg').innerHTML=`<button aria-pressed="${!S.auto}" data-auto="0">Aus</button><button aria-pressed="${S.auto}" data-auto="1">An</button>`;
