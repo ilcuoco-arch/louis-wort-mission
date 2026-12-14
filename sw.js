@@ -1,5 +1,5 @@
 // Hält das Spiel offline verfügbar. Bei neuer Version CACHE hochzählen.
-const CACHE = 'wort-mission-v3';
+const CACHE = 'wort-mission-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   // „reload“ umgeht den Browser-Zwischenspeicher, damit keine alte Fassung im Offline-Speicher landet
