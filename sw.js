@@ -1,12 +1,13 @@
 // Hält das Spiel offline verfügbar. Bei neuer Version CACHE hochzählen.
-const CACHE = 'wort-mission-v4';
+const CACHE = 'wort-mission-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   // „reload“ umgeht den Browser-Zwischenspeicher, damit keine alte Fassung im Offline-Speicher landet
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
+// Nur eigene alte Fassungen löschen: Die anderen Louis-Spiele liegen auf derselben Adresse
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('wort-mission-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
